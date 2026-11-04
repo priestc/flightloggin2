@@ -25,7 +25,7 @@ def safe_arithmetic(text):
         raise ValueError("expression too long")
     try:
         tree = ast.parse(text.strip(), mode='eval')
-    except SyntaxError as e:
+    except Exception as e:  # SyntaxError, null bytes, deep nesting, ...
         raise ValueError(str(e))
 
     def ev(node):
