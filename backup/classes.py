@@ -41,11 +41,7 @@ class Backup(object):
                     ## nested try blocks are ugly, but this is the only
                     ## way to have a way to make dates and unicode characters
                     ## both made into strings
-                    try:
-                        s = str(flight.column(field))
-                    except:
-                        s = flight.column(field).encode("utf-8", "ignore")
-                    tmp.append(s)
+                    tmp.append(str(flight.column(field)))
                 except Exception as e:
                     tmp.append("error (%s): %s" % (e, flight.id))
                 
@@ -53,7 +49,7 @@ class Backup(object):
         
         records = Records.goon(user=self.user)
         if records and records.text:
-            rec = records.text.encode("utf-8", "ignore").replace("\n","\\n")
+            rec = records.text.replace("\n","\\n")
             writer.writerow(["##RECORDS", rec])
         
         planes = Plane.objects.filter(user=self.user)    
@@ -65,15 +61,14 @@ class Backup(object):
                         
         events = NonFlight.objects.filter(user=self.user)    
         for e in events:
-            writer.writerow(["##EVENT", e.date, e.non_flying, e.remarks.encode("utf-8", "ignore")])
+            writer.writerow(["##EVENT", e.date, e.non_flying, e.remarks])
         
-        fixer = lambda r: r.encode('ascii', 'replace')
         locations = Location.objects.filter(user=self.user)
         for l in locations:
             x = getattr(l.location, "x", "")
             y = getattr(l.location, "y", "")
             
-            rowz = ["##LOC", l.identifier, l.name, x, y, fixer(l.municipality), l.get_loc_type_display()]
+            rowz = ["##LOC", l.identifier, l.name, x, y, l.municipality, l.get_loc_type_display()]
             writer.writerow(rowz)
                     
         #save to self.csv before returning, for potential later use
@@ -90,9 +85,9 @@ class Backup(object):
         
         DATE = datetime.date.today()
             
-        zip_sio = io.StringIO()
-        z = zipfile.ZipFile(zip_sio,'w', compression=zipfile.ZIP_DEFLATED)
-        z.writestr("logbook-backup-%s.tsv" % DATE, self.csv.getvalue())
+        zip_sio = io.BytesIO()
+        with zipfile.ZipFile(zip_sio, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+            z.writestr("logbook-backup-%s.tsv" % DATE, self.csv.getvalue())
 
         return zip_sio
     
@@ -108,7 +103,8 @@ class EmailBackup(object):
         self.addr = self.profile.backup_email or self.profile.user.email
     
     def make_unsubscrbe_link(self):        
-        token = hash_ten(self.user.id)
+        from main.utils import unsubscribe_token
+        token = unsubscribe_token(self.user.id)
         url = "http://flightlogg.in/change_email.html?u=%s&t=%s"
         
         return url % (self.user.id, token)

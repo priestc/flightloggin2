@@ -44,6 +44,10 @@ USE_TZ = True
 # Existing tables use 32-bit integer primary keys.
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
+# The existing schema uses ForeignKey(unique=True) and null=True on an M2M;
+# changing them would alter the tables, so silence those warnings.
+SILENCED_SYSTEM_CHECKS = ['fields.W340', 'fields.W342']
+
 ###############################################################################
 # Database
 

@@ -11,9 +11,8 @@ from django.apps import apps
 class NonFlightForm(ModelForm):
 
     class Meta:
-        widgets = {'user': forms.widgets.HiddenInput()}
         model = apps.get_model('records', 'NonFlight')
-        fields = '__all__'
+        exclude = ('user',)
         
 ##############################
 ##############################

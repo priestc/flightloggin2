@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from django.http import HttpResponseRedirect, HttpResponseNotAllowed, HttpResponseForbidden
 from django.forms.models import modelformset_factory
 from django.urls import reverse
@@ -58,7 +59,7 @@ def delete_flight(request, page):
         
     if request.display_user.username != 'ALL':
         flight_id = request.POST['id']
-        Flight(pk=flight_id, user=request.display_user).delete()
+        Flight.objects.filter(pk=flight_id, user=request.display_user).delete()
         
         from backup.models import edit_logbook
         edit_logbook.send(sender=request.display_user, page=page)
@@ -77,8 +78,7 @@ def edit_flight(request, page):
     profile,c = Profile.objects.get_or_create(user=request.display_user)
     plane_widget = proper_plane_widget(profile)
     
-    flight_id = request.POST['id']
-    flight = Flight(pk=flight_id, user=request.display_user)
+    flight = get_object_or_404(Flight, pk=request.POST['id'], user=request.display_user)
 
     form = forms.PopupFlightForm(request.POST,
                            plane_widget=plane_widget,
@@ -255,7 +255,7 @@ def mass_entry(request):
             )
         
     else:
-        qs = Flight.objects.get_empty_query_set()
+        qs = Flight.objects.none()
         formset = NewFlightFormset(queryset=qs,
                                    user=request.display_user)
 

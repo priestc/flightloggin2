@@ -1,9 +1,20 @@
 from django.conf import settings
 
+def unsubscribe_token(user_id):
+    """Token for the backup-email preference link (keyed on SECRET_KEY)."""
+    from django.utils.crypto import salted_hmac
+    return salted_hmac('flightloggin.unsubscribe', str(user_id)).hexdigest()[:20]
+
+
+def check_unsubscribe_token(user_id, token):
+    from django.utils.crypto import constant_time_compare
+    return bool(user_id and token) and constant_time_compare(unsubscribe_token(user_id), token)
+
+
 def hash_ten(value, length=10):
     import hashlib;
     m = hashlib.sha256()
-    m.update(str(value))
+    m.update(str(value).encode("utf-8"))
     return m.hexdigest()[:length]
 
 
@@ -90,7 +101,9 @@ def track(event, properties=None):
         properties["token"] = token
 
     params = {"event": event, "properties": properties}
-    data = base64.b64encode(simplejson.dumps(params))
+    if not token:
+        return None
+    data = base64.b64encode(simplejson.dumps(params).encode()).decode()
     request = "http://api.mixpanel.com/track/?data=" + data
     return subprocess.Popen(("curl",request), stderr=subprocess.PIPE,
         stdout=subprocess.PIPE)

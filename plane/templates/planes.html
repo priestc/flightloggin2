@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load tagging_tags %}
+{% load plane_tags %}
 
 {% block description %}{{ request.display_user.username }}'s planes{% endblock%}
 
@@ -149,7 +149,7 @@
         </table>
         
         <div id="tags_window">
-            {% tag_cloud_for_model plane.Plane as cloud with distribution=log min_count=80 steps=5 %}
+            {% plane_tag_cloud min_count=80 steps=5 as cloud %}
             
             {% for tag in cloud %}
             <a href="" title="Add this tag" class="tag{{tag.font_size}}">{{ tag }}</a>

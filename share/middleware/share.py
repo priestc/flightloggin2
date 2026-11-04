@@ -118,7 +118,12 @@ class ShareMiddleware(MiddlewareMixin):
             
             request.display_user = display_user
             request.shared = shared
-            
+
+            # Only someone with full access (the owner, staff, or anyone on
+            # the demo account) may change data on a user's pages.
+            if shared and request.method not in ('GET', 'HEAD', 'OPTIONS'):
+                return HttpResponseForbidden("You can only change your own logbook.")
+
             return view(request=request, *args, **kwargs)
 
 

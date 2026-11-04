@@ -1,3 +1,4 @@
+from main.pil_compat import text_size
 import datetime
 from PIL import Image, ImageFont, ImageDraw
 
@@ -25,7 +26,7 @@ class BaseSig(object):
         fontdir = os.path.join(settings.PROJECT_ROOT, 'static_internal', "fonts", self.font)
         self.font = ImageFont.truetype(fontdir, self.font_size)
         
-        self.line_height = self.font.getsize("TlIKOPgq")[1] + 2
+        self.line_height = text_size(self.font, "TlIKOPgq")[1] + 2
 
 class TotalsSig(BaseSig):
     """ Creates a little image with the user's logbook totals for
@@ -60,11 +61,11 @@ class TotalsSig(BaseSig):
         self.get_data()
         
         # the total width in pixels of the "title" section
-        self.t_width = max(self.font.getsize("%s: " % text)[0]
+        self.t_width = max(text_size(self.font, "%s: " % text)[0]
                             for text in self.title_columns)
         
         # the total width in pixels of the numerical section
-        self.d_width = max(self.font.getsize(" %.1f " % (num or 0))[0]
+        self.d_width = max(text_size(self.font, " %.1f " % (num or 0))[0]
                             for num in list(self.data.values()))
         
         width_padding = 0
@@ -99,7 +100,7 @@ class TotalsSig(BaseSig):
             if key in list(self.data.keys()):
                 disp = FIELD_TITLES[key]
                 down_from_top = (i*self.line_height) + self.top_margin
-                this_width = self.font.getsize("%s: " % disp)[0]
+                this_width = text_size(self.font, "%s: " % disp)[0]
                 title_over = self.t_width - this_width
                 
                 self.draw.text(
@@ -177,15 +178,15 @@ class DaysSinceSig(BaseSig):
             self.days_ago = (datetime.date.today() - last.date).days
             self.unit = "days"
             
-            if self.days_ago > 365:
+            if self.days_ago < 0:
+                self.days_ago = 'The future!'
+                self.unit = ''
+
+            elif self.days_ago > 365:
                 ## switch to years instead of days if it's
                 ## been a really long time
                 self.days_ago = "%.2f" % (self.days_ago / 365.0)
                 self.unit = 'years'
-                
-            if self.days_ago < 0:
-                self.days_ago = 'The future!'
-                self.unit = ''
         else:
             self.days_ago = "Never"
             self.unit = ""
@@ -197,7 +198,7 @@ class DaysSinceSig(BaseSig):
         
         text = "%s: %s %s" % (self.pre_text, self.days_ago, self.unit)
         
-        width, height = self.font.getsize(text)
+        width, height = text_size(self.font, text)
         
         self.im = Image.new("RGBA", (width+10, height+2))
         self.draw = ImageDraw.Draw(self.im)

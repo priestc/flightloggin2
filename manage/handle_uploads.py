@@ -9,6 +9,7 @@ def get_last(uid):
     returns the file, and then a dict with some metadata
     """
     import os
+    os.makedirs(UPLOADS_DIR, exist_ok=True)
     filenames = os.listdir(UPLOADS_DIR)
     
     # find all files in teh directory that have the user's username in the

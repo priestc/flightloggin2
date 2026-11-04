@@ -41,8 +41,8 @@ def change_email(request):
     u = request.GET.get('u')
     t = request.GET.get('t')
     
-    from main.utils import hash_ten
-    if not (u and t) or not (hash_ten(u) == t):
+    from main.utils import check_unsubscribe_token
+    if not check_unsubscribe_token(u, t):
         raise Http404
     
     from django.contrib.auth.models import User
@@ -59,9 +59,13 @@ def change_email(request):
 @render_to('remove_email.html')
 def submit_change(request, userid):
     if request.POST:
+        from main.utils import check_unsubscribe_token
+        u = request.POST.get('u')
+        if not check_unsubscribe_token(u, request.POST.get('t')):
+            raise Http404
         new_pref = request.POST['backup_freq']
         from profile.models import Profile
-        p=Profile.objects.filter(user__pk=request.POST['u'])\
+        p=Profile.objects.filter(user__pk=u)\
                          .update(backup_freq=new_pref)
         done=True
     

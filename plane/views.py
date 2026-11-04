@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 import json
 
 from django.contrib.auth.decorators import login_required
@@ -35,7 +36,7 @@ def planes(request):
             changed = True
     
     elif request.POST.get('submit') == "Submit Changes":
-        plane = Plane.objects.get(pk=request.POST.get("id"))
+        plane = get_object_or_404(Plane, pk=request.POST.get("id"), user=request.display_user)
         form = PopupPlaneForm(request.POST, instance=plane)
         edit_or_new = "edit"
         
@@ -46,7 +47,7 @@ def planes(request):
             changed = True
             
     elif request.POST.get('submit') == "Delete Plane":
-        plane = Plane.objects.get(pk=request.POST.get("id"))
+        plane = get_object_or_404(Plane, pk=request.POST.get("id"), user=request.display_user)
         
         if not plane.flight_set.all().count() > 0:
             plane.delete()

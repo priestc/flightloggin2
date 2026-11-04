@@ -127,7 +127,7 @@ def nearby_airports(request):
 
     type_ = request.GET['type']
     
-    point = GEOSGeometry('POINT(%s %s)' % (lng, lat))
+    point = GEOSGeometry('POINT(%s %s)' % (lng, lat), srid=4326)
 
     airports = Location.objects\
                        .exclude(location=None)\

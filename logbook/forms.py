@@ -4,7 +4,7 @@ from django import forms
 from django.conf import settings
 from django.forms import ModelForm, ModelChoiceField
 from django.contrib.admin import widgets
-from django.forms.widgets import TextInput, HiddenInput, Select, flatatt
+from django.forms.widgets import TextInput, HiddenInput, Select
 from django.forms.utils import ValidationError
 from django.db.models import Max
 
@@ -12,6 +12,7 @@ from .models import *
 from logbook.utils import from_minutes
 from plane.models import Plane
 from .fuel_burn import FuelBurn
+from main.safe_math import safe_arithmetic
 
 #####################################
 
@@ -26,14 +27,10 @@ class BlankHourWidget(TextInput):
 
         return str(to_minutes(value))
 
-    def render(self, name, value, attrs=None):
+    def render(self, name, value, attrs=None, renderer=None):
         value = self._format_value_out(value)
-        attrs.update({"class": "float_line"})
-        return super(BlankHourWidget, self).render(name, value, attrs)
-
-    def _has_changed(self, initial, data):
-        return super(BlankHourWidget, self).\
-                    _has_changed(self._format_value_out(initial), data)
+        attrs = dict(attrs or {}, **{"class": "float_line"})
+        return super().render(name, value, attrs, renderer)
 
 
 class BlankDecimalWidget(BlankHourWidget):
@@ -79,14 +76,21 @@ class BlankHourField(forms.Field):
             dec = str(value)
             
         try:
-            ev = eval(dec)
-        except:
+            ev = safe_arithmetic(dec)
+        except ValueError:
             raise ValidationError("Invalid Formatting")
             
         return ev
         
     def __init__(self, *args, **kwargs):
         super(BlankHourField, self).__init__(required=False, *args, **kwargs)
+
+    def has_changed(self, initial, data):
+        # Compare numerically, so a blank box and an initial 0 count as equal.
+        try:
+            return (self.clean(data) or 0) != (initial or 0)
+        except ValidationError:
+            return True
 
         
 class BlankDecimalField(BlankHourField):
@@ -99,9 +103,9 @@ class BlankIntField(BlankHourField):
 ###############################################################################
 
 class PlaneTextInput(TextInput):
-    def render(self, name, value, attrs=None):
+    def render(self, name, value, attrs=None, renderer=None):
         value = self._format_value_out(value)
-        return super(PlaneTextInput, self).render(name, value, attrs)
+        return super().render(name, value, attrs, renderer)
     
     def _format_value_out(self, value):
         """
@@ -113,32 +117,18 @@ class PlaneTextInput(TextInput):
             return ""
 
         return Plane.objects.get(pk=value).tailnumber
-    
-    
-    def _has_changed(self, initial, data):
-        return super(PlaneTextInput, self).\
-                    _has_changed(self._format_value_out(initial), data)
+
 
 
 class PlaneSelectBox(Select):
-    def render(self, name, value, attrs=None, choices=()):
+    def render(self, name, value, attrs=None, renderer=None):
         """
         Adds the UNKNOWN airplane to the bottom of the selectbox
         """
-        
-        if value is None:
-            value = ''
-        final_attrs = self.build_attrs(attrs, name=name)
-        output = ['<select%s>' % flatatt(final_attrs)]
-        options = self.render_options(choices, [value])
-        if options:
-            output.append(options)
-            
-        pk = settings.UNKNOWN_PLANE_ID
-        output.append('<option value="{0}">UNKNOWN</option>'.format(pk))
-        output.append('</select>')
-        
-        return mark_safe('\n'.join(output))
+        html = super().render(name, value, attrs, renderer)
+        unknown = '<option value="{0}">UNKNOWN</option>\n'.format(settings.UNKNOWN_PLANE_ID)
+        head, sep, tail = html.rpartition('</select>')
+        return mark_safe(head + unknown + sep + tail)
 
 
 class PlaneField(ModelChoiceField):

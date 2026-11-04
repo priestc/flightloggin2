@@ -1,5 +1,7 @@
 import re
 from django.forms.utils import ValidationError
+
+from main.safe_math import safe_arithmetic
         
 class FuelBurn(object):
     """
@@ -21,8 +23,13 @@ class FuelBurn(object):
         """
         
         num, unit = cls.split(value)
-        
-        return "{0} {1}".format(eval(num), unit)
+
+        try:
+            num = safe_arithmetic(num)
+        except ValueError:
+            raise ValidationError("Invalid fuel burn")
+
+        return "{0} {1}".format(num, unit)
         
     @classmethod   
     def split(self, value):

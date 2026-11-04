@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from main.shortcuts import render_to
 from airport.models import Location
 from .models import Records, NonFlight
@@ -101,27 +102,26 @@ def events(request):
     if request.POST:
         
         if request.POST.get("submit") == "Submit Changes":
-            nf = NonFlight(pk=request.POST['id'])
+            nf = get_object_or_404(NonFlight, pk=request.POST['id'], user=request.display_user)
             form = NonFlightForm(request.POST, instance=nf)
             if form.is_valid():
                 form.save()
                 changed = True
                 
         elif request.POST.get("submit") == "Create New Event":
-            form = NonFlightForm(request.POST)
+            form = NonFlightForm(request.POST, instance=NonFlight(user=request.display_user))
             if form.is_valid():
                 form.save()
                 changed = True
                 
         elif request.POST.get("submit") == "Delete Event":
-            nf = NonFlight(pk=request.POST.get('id'))
-            nf.delete()
+            NonFlight.objects.filter(pk=request.POST.get('id'), user=request.display_user).delete()
             changed = True
             
             form = NonFlightForm()
                 
     else:
-        form = NonFlightForm(initial={'user': request.user})
+        form = NonFlightForm()
         
     if changed:
         # send signal to specify this user as editing their data

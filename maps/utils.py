@@ -113,9 +113,7 @@ def folders_to_kmz_response(folders, title=None,
     import zipfile
     import io
     
-    kml = get_template('base.kml').render(
-        Context({"folders": folders})         
-    )
+    kml = get_template('base.kml').render({"folders": folders})
     
     kml = kml.encode('utf-8')
     
@@ -124,7 +122,7 @@ def folders_to_kmz_response(folders, title=None,
     
     #################################
      
-    sio = io.StringIO()
+    sio = io.BytesIO()
     
     z = zipfile.ZipFile(sio, 'w', compression=zipfile.ZIP_DEFLATED)
     z.writestr("doc.kml", kml)

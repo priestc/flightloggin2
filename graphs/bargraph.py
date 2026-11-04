@@ -1,3 +1,4 @@
+from main.pil_compat import text_size
 from PIL import ImageFont, ImageDraw, Image
 import os
 
@@ -56,7 +57,7 @@ class BarGraph(object):
         self.get_color()
         self.get_data()
 
-        if not self.qs.extra(select={'a': 1}).values('a').order_by():
+        if not self.qs.exists():
             return self.empty()
         
         self.num_bars = len(self.qs)  #the total number of bars to plot
@@ -127,7 +128,7 @@ class BarGraph(object):
         for item in self.qs:
             text = item[dict_key]
             text = self.make_ytick(text)
-            text_width = self.font.getsize(text)[0]
+            text_width = text_size(self.font, text)[0]
             
             draw_y = self.top_m + i * (self.bar_h + self.bar_pad)
             draw_x = self.side_m + self.t_max_width - text_width
@@ -168,7 +169,7 @@ class BarGraph(object):
         
         title = "%s %s %s" % (self.agg_type, time_title, agg_title)
         
-        width = self.titlefont.getsize(title)[0]
+        width = text_size(self.titlefont, title)[0]
         
         draw_x = self.total_draw_space/2.0 - width/2.0 + self.t_max_width
         
@@ -188,8 +189,8 @@ class BarGraph(object):
             # show "Single Engine" instead of "1"
             text = self.make_ytick(item[dk])
             val = self.format_annotation(item['val'])
-            text_widths.append(self.font.getsize(text))
-            val_widths.append(self.font.getsize(val))
+            text_widths.append(text_size(self.font, text))
+            val_widths.append(text_size(self.font, val))
             vals.append(item['val'])
         
         self.max = max(vals)
@@ -219,9 +220,9 @@ class PersonBarGraph(BarGraph):
         self.qs = (self.qs.filter_by_column(self.time)
                     .values('person')
                     .exclude(person='')
-                    .order_by('-val')
                     .distinct()
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def title(self):
         return "By Person"
@@ -238,9 +239,9 @@ class FOBarGraph(BarGraph):
                     .pic()
                     .values('person')
                     .exclude(person='')
-                    .order_by('-val')
                     .distinct()
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def title(self):
         return "By First Officer"
@@ -256,9 +257,9 @@ class CaptainBarGraph(BarGraph):
                     .sic()
                     .values('person')
                     .exclude(person='')
-                    .order_by('-val')
                     .distinct()
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def title(self):
         return "By Captain"
@@ -274,9 +275,9 @@ class StudentBarGraph(BarGraph):
                     .dual_g()
                     .values('person')
                     .exclude(person='')
-                    .order_by('-val')
                     .distinct()
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def title(self):
         return "By Student"
@@ -290,9 +291,9 @@ class InstructorBarGraph(BarGraph):
         self.qs = (self.qs.filter_by_column(self.time)
                     .dual_r().values('person')
                     .exclude(person='')
-                    .order_by('-val')
                     .distinct()
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def title(self):
         return "By Instructor"
@@ -305,9 +306,9 @@ class CatClassBarGraph(BarGraph):
     def get_data(self):
         self.qs = (self.qs.filter_by_column(self.time)
                     .values('plane__cat_class')
-                    .order_by('-val')
                     .distinct()
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def make_ytick(self, val):
         from plane.constants import CATEGORY_CLASSES
@@ -328,9 +329,9 @@ class PlaneTypeBarGraph(BarGraph):
         self.qs = (self.qs.filter_by_column(self.time)
                     .values('plane__type')
                     .distinct()
-                    .order_by('-val')
                     .select_related()
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def title(self):
         return "By Plane Type"
@@ -344,8 +345,8 @@ class TailnumberBarGraph(BarGraph):
         self.qs = (self.qs.filter_by_column(self.time)
                     .values('plane__tailnumber')
                     .distinct()
-                    .order_by('-val')
-                    .annotate(val=self.agg(self.time)))
+                    .annotate(val=self.agg(self.time))
+                    .order_by('-val'))
     
     def title(self):
         return "By Tailnumber"

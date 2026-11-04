@@ -1,5 +1,5 @@
 from django import template
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -19,9 +19,14 @@ def list_users(profiles):
         username = user['user__username']
         share = user['logbook_share']
         
-        if share:
-            url = reverse('logbook', kwargs={"username": username})
-            out += """<a href="%s" title="Click to see this user's logbook">%s</a>"""\
+        try:
+            url = reverse('logbook', kwargs={"username": username}) if share else None
+        except NoReverseMatch:
+            # a few old usernames don't match REGEX_USERNAME
+            url = None
+
+        if url:
+            out +="""<a href="%s" title="Click to see this user's logbook">%s</a>"""\
                     % (url, username)
                
         else:

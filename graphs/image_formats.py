@@ -1,3 +1,5 @@
+import io
+
 from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
 from django.http import HttpResponse
 
@@ -16,10 +18,10 @@ def plot_svg(view):
 
     def wrapper(*args, **kwargs):
         fig = view(*args, **kwargs)
-        canvas = FigureCanvas(fig)
-        response = HttpResponse(content_type='image/svg+xml')
-        canvas.print_svg(response)
-        return response
+        FigureCanvas(fig)
+        buf = io.BytesIO()
+        fig.savefig(buf, format='svg')
+        return HttpResponse(buf.getvalue(), content_type='image/svg+xml')
 
     return wrapper
 
@@ -35,13 +37,13 @@ class plot_format(object):
     
     def __call__(self, *args, **kwargs):
         fig = self.view(*args, **kwargs)
-        response=HttpResponse(content_type=self.mime)
-        fig.savefig(response,
+        buf = io.BytesIO()
+        fig.savefig(buf,
                     format=self.extension,
                     bbox_inches="tight",
                     pad_inches=.05,
                     edgecolor="white")
-        return response
+        return HttpResponse(buf.getvalue(), content_type=self.mime)
     
 class plot_svg2(plot_format):
     extension = 'svg'
