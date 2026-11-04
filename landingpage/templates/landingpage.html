@@ -84,7 +84,7 @@
 
         </div>
 
-        <form method="post">
+        <form method="post">{% csrf_token %}
             <div id="register" class="modal hide fade">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
@@ -102,7 +102,7 @@
             </div>
         </form>
 
-        <form method="post" action="{% url 'reset_password' %}">
+        <form method="post" action="{% url 'reset_password' %}">{% csrf_token %}
             <div id="reset" class="modal hide fade">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
@@ -118,7 +118,7 @@
             </div>
         </form>
 
-        <form method="post" action="{% url 'new_login' %}">
+        <form method="post" action="{% url 'new_login' %}">{% csrf_token %}
             <div id="login" class="modal hide fade">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>

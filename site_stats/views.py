@@ -4,7 +4,6 @@ from django.views.decorators.cache import cache_page
 from main.shortcuts import render_to
 
 from route.models import Route
-from share.decorator import secret_key
 from .models import Stat
 
 from .utils import *
@@ -39,15 +38,6 @@ def site_stats(request):
     date_million = format(date_million, 'd M, Y')
     
     return locals()
-
-@secret_key
-def save_to_db(request):
-    """
-    Renders the stats
-    """
-    
-    from django.http import HttpResponse
-    return HttpResponse(str(stop-start), content_type='text/plain')
 
 @cache_page(60 * 60 * 3)
 def stats_graph(request, item, ext):

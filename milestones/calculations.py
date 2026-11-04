@@ -3,6 +3,7 @@ import datetime
 SortedDict = dict  # dicts keep insertion order in Python 3.7+
 from django.utils.dateformat import format
 from django.db.models import Count
+from django.utils.html import escape
 
 from logbook.models import Flight
 from logbook.constants import FIELD_TITLES
@@ -73,7 +74,7 @@ class Milestone(object):
             # values that will guarantee a pass in the next if block
             if isinstance(goal, bool) and bool(mine) == goal:
                 obj['icon'] = self.V
-                obj['mine'] = " ".join(obj['mine'])
+                obj["mine"] = " ".join(escape(m) for m in obj["mine"])
                 obj['bool'] = True
                 
             elif isinstance(goal, bool) and bool(mine) != goal:

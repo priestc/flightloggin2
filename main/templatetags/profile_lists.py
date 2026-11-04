@@ -1,5 +1,6 @@
 from django import template
 from django.urls import NoReverseMatch, reverse
+from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -27,11 +28,11 @@ def list_users(profiles):
 
         if url:
             out +="""<a href="%s" title="Click to see this user's logbook">%s</a>"""\
-                    % (url, username)
+                    % (escape(url), escape(username))
                
         else:
             out += """<a title="This user does not allow others to view his/her logbook"
-                         class="noshare" href="">%s</a>""" % username
+                         class="noshare" href="">%s</a>""" % escape(username)
         
         out += ", "
 
@@ -54,7 +55,7 @@ def list_airports(airports):
         ident = a.identifier
         url  = reverse('profile-airport', kwargs={"ident": ident})
         out += "<a href=\"%s\" title=\"%s\">%s</a>, "\
-                     % (url, a.location_summary(), ident)
+                     % (escape(url), escape(a.location_summary()), escape(ident))
         
     ## remove the last trailing ", "
     out = out[:-2]
@@ -83,7 +84,7 @@ def list_airports(tailnumbers):
         except:
             url = ""
             
-        out += "<a href=\"%s\">%s</a>, " % (url, tn)
+        out += "<a href=\"%s\">%s</a>, " % (escape(url), escape(tn))
         
     ## remove the last trailing ", "
     out = out[:-2]
@@ -112,7 +113,7 @@ def list_types(types):
         except:
             url = ""
             
-        out += "<a href=\"%s\">%s</a>, " % (url, ty)
+        out += "<a href=\"%s\">%s</a>, " % (escape(url), escape(ty))
         
     ## remove the last trailing ", "
     out = out[:-2]
@@ -137,7 +138,7 @@ def list_models(models):
                          .replace(',','') or "None"
                         
         url  = reverse('profile-model', kwargs={"model": m_spaceless})
-        out += "<a href=\"%s\">%s</a>, " % (url, m)
+        out += "<a href=\"%s\">%s</a>, " % (escape(url), escape(m))
         
     ## remove the last trailing ", "
     out = out[:-2]
@@ -155,19 +156,19 @@ def routebase_row(rb):
     ident = getattr(dest, "identifier", dest)
     
     if not rb.location or rb.custom():
-        return mark_safe("<th>{0}</th><td>&nbsp;</td>".format(ident))
+        return mark_safe("<th>{0}</th><td>&nbsp;</td>".format(escape(ident)))
         
     if rb.location.loc_class == 1:   # airport
         view = "profile-airport"
         right = "<td>%s - %s</td>" %\
-                 (rb.location.name, rb.location.location_summary())
+                 (escape(rb.location.name), escape(rb.location.location_summary()))
                  
     elif rb.location.loc_class == 2:
         view = "profile-navaid"
-        right = "<td>%s</td>" % rb.location.location_summary()
+        right = "<td>%s</td>" % escape(rb.location.location_summary())
     
     url = reverse(view, kwargs={"ident": ident})
-    out = '<th><a href="{url}">{ident}</a></th>\n'.format(url=url, ident=ident)
+    out = '<th><a href="{url}">{ident}</a></th>\n'.format(url=escape(url), ident=escape(ident))
     out += right
     
     return mark_safe(out)

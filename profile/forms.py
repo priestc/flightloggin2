@@ -2,6 +2,7 @@ from django import forms
 from django.forms import ModelForm
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
 
 from logbook.models import Columns
 from .models import *
@@ -47,6 +48,8 @@ class ChangePasswordForm(forms.Form):
         new2 = self.cleaned_data.get('new2', '')
         if new != new2:
             raise forms.ValidationError('Passwords must match')
+        if new:
+            validate_password(new, user=self.user)
         return self.cleaned_data
 
     def save(self):

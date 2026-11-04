@@ -2,6 +2,7 @@ from django.urls import reverse
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils.safestring import mark_safe
+from django.utils.html import conditional_escape
 from django.conf import settings
 
 from plane.models import Plane
@@ -213,7 +214,8 @@ class Flight(EnhancedModel):
         #################### return these immediately because they are strings
         
         elif cn == "remarks":
-            return self.disp_events() + self.remarks
+            # the events tag is HTML, the remarks themselves are user text
+            return mark_safe(self.disp_events() + conditional_escape(self.remarks))
         
         elif cn == "r_remarks":
             return self.remarks

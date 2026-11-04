@@ -1,3 +1,4 @@
+from django.utils.html import escape
 import datetime
 import csv
 
@@ -155,7 +156,7 @@ class PreviewImport(BaseImport):
         out = ["<tr>"]
         from .constants import PREVIEW_FIELDS
         for field in PREVIEW_FIELDS:
-            out.append("<td class='%s'>%s</td>" % (field, line[field]))
+            out.append("<td class='%s'>%s</td>" % (field, escape(line[field])))
             
         out.append("</tr>")
         
@@ -164,16 +165,16 @@ class PreviewImport(BaseImport):
 
     def handle_nonflight(self, line, submit=None):
         
-        date = "<td>%s</td>" % line['date']
-        name = "<td>%s</td>" % line['non_flying']
-        remarks = "<td>%s</td>" % line['remarks']
+        date = "<td>%s</td>" % escape(line['date'])
+        name = "<td>%s</td>" % escape(line['non_flying'])
+        remarks = "<td>%s</td>" % escape(line['remarks'])
             
         out = "<tr>" + date + name + remarks + "</tr>"
         
         return out
         
     def handle_records(self, line, submit=None):
-        records = "<td>%s</td>" % line['records']
+        records = "<td>%s</td>" % escape(line['records'])
         out = "<tr>" + records + "</tr>"
         return out
 
@@ -183,7 +184,7 @@ class PreviewImport(BaseImport):
         for field in ('tailnumber', 'type', 'manufacturer',
                       'model', 'cat_class', 'tags'):
                           
-            out.append("<td class='%s'>%s</td>" % (field, line[field]))
+            out.append("<td class='%s'>%s</td>" % (field, escape(line[field])))
             
         out.append("</tr>")
         
@@ -300,7 +301,7 @@ def status_decorator(func, line, message):
         </td></tr>"""
     else:
         result += """<tr class='bad'><td colspan='20'>The above line did not
-        get entered because it had an error:<br>%s</td></tr>""" % message
+        get entered because it had an error:<br>%s</td></tr>""" % escape(message)
     
     return result
 

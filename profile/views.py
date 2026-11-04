@@ -3,6 +3,8 @@ import re
 from .forms import ProfileForm, ColumnsForm, AutoForm, UserForm, ChangePasswordForm
 from .models import *
 
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from share.decorator import no_share
 from main.shortcuts import render_to
@@ -71,15 +73,19 @@ def profile(request):
                     .replace(" ",'')
                  
                 if request.display_user.id == settings.DEMO_USER_ID:
-                    ## don't let anyone change the demo's username or email
-                    ## it will break stuff
-                    user_form.cleaned_data['username'] = 'demo'
-                    user_form.cleaned_data['email'] = 'demo@what.com'
-                
+                    ## don't let anyone change the demo's username or email:
+                    ## it would break the site, and the email receives
+                    ## password resets for the demo account
+                    saved = User.objects.get(pk=user.pk)
+                    user.username = saved.username
+                    user.email = saved.email
+
                 user.save()
 
             if password_form.is_valid():
                 password_form.save()
+                # changing the password ends other sessions, but keep this one
+                update_session_auth_hash(request, request.user)
     else:
         profile_form = ProfileForm(instance=profile)
         user_form = UserForm(instance=request.display_user)

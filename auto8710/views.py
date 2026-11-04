@@ -1,4 +1,5 @@
 from main.shortcuts import render_to
+from share.decorator import no_share
 from django.db.models import Sum
 from logbook.models import Flight
 
@@ -109,6 +110,7 @@ class FTD(FormLine):
 class PCATD(FormLine):
     cats = (19, )
 
+@no_share('other')
 @render_to('8710.html')
 def auto8710(request):
     

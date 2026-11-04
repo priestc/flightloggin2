@@ -2,6 +2,7 @@ from django import template
 register = template.Library()
 
 from django.utils.dateformat import format as dj_date_format
+from django.utils.html import conditional_escape
 
 from logbook.constants import DB_FIELDS, FIELD_TITLES
 
@@ -56,10 +57,10 @@ class DateCell(template.Node):
                 else:
                     p = data
                     
-                spans += '\n<span class="data_plane">%s</span>' % p
+                spans += '\n<span class="data_plane">%s</span>' % conditional_escape(p)
             else:
-                # all other data columns
-                spans += '\n<span class="data_%s">%s</span>' % (data_column, data)
+                # all other data columns (user-entered text, so escape it)
+                spans += '\n<span class="data_%s">%s</span>' % (data_column, conditional_escape(data))
         
         return self.td_template % (a_date + spans + "</a>")
 
@@ -95,7 +96,7 @@ class OtherCells(template.Node):
                 data = row.column(column, num_format)
                 
                 html += '<td class="%s_col" title="%s" >%s</td>\n' %\
-                            (column, title, data)
+                            (column, title, conditional_escape(data))
             
         return html
 

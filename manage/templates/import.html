@@ -22,7 +22,7 @@
         <br /><big style="color: red">{{ Error }}</big>
     {% endif %}
 
-    <form id="upform" action="{% url "import" request.display_user %}" method="post" enctype="multipart/form-data">   
+    <form id="upform" action="{% url "import" request.display_user %}" method="post" enctype="multipart/form-data">{% csrf_token %}   
     <table id="import_form">
         <tbody>
         <tr>

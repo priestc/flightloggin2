@@ -18,6 +18,7 @@ from route.models import Route
 from .models import Plane
 from .forms import PopupPlaneForm
 
+@no_share('logbook')
 @render_to('planes.html')
 def planes(request):
     planes = Plane.objects.filter(user=request.display_user)
@@ -213,7 +214,7 @@ def search_tailnumbers(request):
     
     return locals()
 
-#@cache_page(30 * 60)
+@no_share('logbook')
 def user_planes(request):
     from currency.FAA import FAA_Landing, FAA_Medical, FAA_Instrument, FAA_Certs
 

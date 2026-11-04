@@ -115,6 +115,7 @@ def routes_tailnumber_kml(request, tn):
                 
     return qs_to_time_kmz(qs, points=("Airports", l))
 
+@no_share('other')
 @cache_page(60 * 5)
 def single_user(request):
     """

@@ -5,7 +5,6 @@ from django.urls import reverse
 from django.contrib.gis.db.models.functions import Distance
 from django.contrib.gis.geos import GEOSGeometry
 
-from share.decorator import secret_key
 from main.shortcuts import render_to
 from .models import Location, HistoricalIdent
 

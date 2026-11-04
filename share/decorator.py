@@ -1,7 +1,4 @@
 from django.conf import settings
-from django.http import Http404
-
-SECRET_KEY = settings.SECRET_KEY
 
 class no_share(object):
     """Decorator to determine if the view should be executed based on
@@ -56,20 +53,3 @@ class no_share(object):
         def decorator(request, *args, **kwargs):
             return self.determine(view, self.field, request, *args, **kwargs)
         return decorator
-
-class secret_key(object):
-    def __init__(self, view):
-        self.view = view
-    
-    def __call__(self, request, *args, **kwargs):
-        """Don't let them in unless they have the secret key"""
-        
-        secret_key = request.GET.get('sk', '')
-      
-        if not secret_key:
-            raise Http404('Need secret key')
-        
-        elif not secret_key == SECRET_KEY:
-            raise Http404('Secret key incorrect')
-
-        return self.view(request, *args, **kwargs)

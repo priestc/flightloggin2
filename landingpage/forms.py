@@ -1,6 +1,7 @@
 import re
 from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from profile.models import Profile
 from django.conf import settings
 from django.forms.widgets import SelectDateWidget
@@ -18,9 +19,14 @@ class RegistrationForm(forms.Form):
     password2 = forms.CharField(widget=forms.PasswordInput, label="Retype password")
 
     def clean_password(self):
-        if len(self.cleaned_data['password']) < 6:
-            raise forms.ValidationError('Password too short, must be 6 characters')
-        return self.cleaned_data['password']
+        password = self.cleaned_data['password']
+        validate_password(password, user=User(
+            username=self.data.get('username', ''),
+            email=self.data.get('email', ''),
+            first_name=self.data.get('first_name', ''),
+            last_name=self.data.get('last_name', ''),
+        ))
+        return password
 
     def clean_username(self):
         u = self.cleaned_data['username']

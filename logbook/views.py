@@ -3,6 +3,7 @@ from django.http import HttpResponseRedirect, HttpResponseNotAllowed, HttpRespon
 from django.forms.models import modelformset_factory
 from django.urls import reverse
 from django.views.decorators.cache import cache_page
+from django.views.decorators.csrf import ensure_csrf_cookie
 from functools import partial as curry
 
 from main.shortcuts import render_to
@@ -309,6 +310,7 @@ def mass_edit(request, page=0):
     edit = True     # for rendering some text in the template
     return locals()
 
+@ensure_csrf_cookie
 @render_to('mobile_new_flight.html')
 def mobile_new_flight(request):
     if request.user == request.display_user or request.display_user.username == 'demo':

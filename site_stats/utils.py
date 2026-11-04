@@ -1,4 +1,5 @@
 from django.urls import reverse
+from django.utils.html import escape
 
 def link_airports(lines):
     from airport.models import Location
@@ -16,11 +17,11 @@ def link_airports(lines):
                         
         url = reverse('profile-airport', kwargs={"ident": ident})
 
-        out += tem.format(number=s[0],
-                         title=title,
-                         url=url,
-                         ident=ident,
-                         value=s[2])
+        out += tem.format(number=escape(s[0]),
+                         title=escape(title),
+                         url=escape(url),
+                         ident=escape(ident),
+                         value=escape(s[2]))
     
     return out
 
@@ -33,7 +34,7 @@ def link_tails(lines):
         s = line.split(" ")
         tn = s[1]
         url = reverse('profile-tailnumber', kwargs={"tn": tn})
-        out += tem.format(number=s[0], url=url, tail=tn, value=s[2])
+        out += tem.format(number=escape(s[0]), url=escape(url), tail=escape(tn), value=escape(s[2]))
         
     return out
 
@@ -48,6 +49,6 @@ def link_models(lines):
         url = reverse('profile-model', kwargs={"model": model})
         # put the space back in instead of the underscore
         model = model.replace('_', ' ')
-        out += tem.format(number=s[0], url=url, model=model, value=s[2])
+        out += tem.format(number=escape(s[0]), url=escape(url), model=escape(model), value=escape(s[2]))
     
     return out

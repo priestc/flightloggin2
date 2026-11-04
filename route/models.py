@@ -1,5 +1,7 @@
 import re
 
+from django.utils.html import escape
+
 from django.contrib.gis.db import models
 from django.db.models import Q
 from django.contrib.gis.db.models import Collect
@@ -377,12 +379,13 @@ class Route(EnhancedModel):
                 
             if loc_class > 0:   
                 fancy.append("<span title=\"%s\" class=\"%s\">%s</span>" %
-                            (dest.title_display(), class_, dest.identifier ), )
+                            (escape(dest.title_display()), class_,
+                             escape(dest.identifier)), )
                 simple.append(rb.destination().identifier)
                 
             elif loc_class == 0:
                 fancy.append("<span title=\"%s\" class=\"%s\">%s</span>" %
-                            (dest, class_, dest ), )
+                            (escape(dest), class_, escape(dest)), )
                 simple.append(rb.destination())
             
         self.kml_rendered = "\n".join(kml)

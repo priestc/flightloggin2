@@ -1,3 +1,13 @@
+// Send Django's CSRF token with every AJAX POST.
+$.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!/^(GET|HEAD|OPTIONS)$/i.test(settings.type)) {
+            var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+            if (m) { xhr.setRequestHeader("X-CSRFToken", decodeURIComponent(m[1])); }
+        }
+    }
+});
+
 function get_current_time() {
     // return the current state of the UTC clock, parsed to integers.
     var t = $("#clock").text().split(':');
