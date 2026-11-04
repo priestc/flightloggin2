@@ -10,3 +10,7 @@ dumps
 .DS_Store
 airports/csv
 settings_local.py
+.venv/
+/static/
+/media/
+*.py2.bak

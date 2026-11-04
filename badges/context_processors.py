@@ -6,7 +6,7 @@ def badge_count(request):
 	# displaying the total for the user that own the page
 	u = getattr(request, 'display_user', None)
 
-	logged_in = request.user.is_authenticated()
+	logged_in = request.user.is_authenticated
 	if not u and logged_in:
 		u = request.user
 	if not u and not logged_in:

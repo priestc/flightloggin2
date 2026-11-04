@@ -1,8 +1,9 @@
-from annoying.functions import get_object_or_None
+from main.shortcuts import get_object_or_None
 from django.contrib.auth.models import User
 from django.http import Http404
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseForbidden
+from django.utils.deprecation import MiddlewareMixin
 
 try:
     from threading import local
@@ -98,7 +99,7 @@ class Share(object):
 
 ##############################################################
 
-class ShareMiddleware(object):
+class ShareMiddleware(MiddlewareMixin):
     """Middleware that determines if the user
     is vewing his own logbook, or viewing another."""
     

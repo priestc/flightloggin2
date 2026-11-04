@@ -17,7 +17,7 @@ class LocationSitemap(Sitemap):
         return qs
     
     def location(self, item):
-        from django.core.urlresolvers import reverse
+        from django.urls import reverse
         if item.get('loc_class') == 1:
             view = "profile-airport"
             navaid = False

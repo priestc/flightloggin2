@@ -1,10 +1,10 @@
 from django.http import HttpResponseRedirect, HttpResponseNotAllowed, HttpResponseForbidden
 from django.forms.models import modelformset_factory
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 from django.views.decorators.cache import cache_page
-from django.utils.functional import curry
+from functools import partial as curry
 
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 from share.decorator import no_share
 from maps.utils import qs_to_time_kmz
@@ -249,7 +249,7 @@ def mass_entry(request):
             from backup.models import edit_logbook
             edit_logbook.send(sender=request.display_user)
             
-            from django.core.urlresolvers import reverse
+            from django.urls import reverse
             return HttpResponseRedirect(
                 reverse('logbook', kwargs={"username": request.display_user.username})
             )

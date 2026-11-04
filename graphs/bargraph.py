@@ -83,7 +83,7 @@ class BarGraph(object):
     
     def as_png(self):
         from django.http import HttpResponse
-        response = HttpResponse(mimetype="image/png")
+        response = HttpResponse(content_type="image/png")
         self.output().save(response, "png")
         return response
     

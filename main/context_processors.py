@@ -41,7 +41,7 @@ def figure_navbar(request):
         ## it belongs to
         ret = {"navbar_user": request.display_user}
     
-    elif getattr(request, "user", User()).is_authenticated():
+    elif getattr(request, "user", User()).is_authenticated:
         ## the user is logged in, just viewing a common page
         ## print the navbar for their app
         ret = {"navbar_user": request.user}

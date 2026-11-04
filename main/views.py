@@ -1,14 +1,21 @@
-from django.http import HttpResponse, HttpResponsePermanentRedirect
+from django.contrib.auth import logout
+from django.http import HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.views.decorators.cache import never_cache
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 from .models import NewsItem, HelpItem
+
+def logout_view(request):
+    """Log out and go to the front page. (Django 5's LogoutView only accepts POST.)"""
+    logout(request)
+    return HttpResponseRedirect("/")
+
 
 @render_to("news.html")
 def news(request):
     news = NewsItem.objects.all()[:10]
-    if request.user.is_authenticated():
+    if request.user.is_authenticated:
         request.display_user = request.user
     return locals()
 
@@ -29,11 +36,11 @@ def handler500(request):
 
 @never_cache
 def is_alive(request):
-    return HttpResponse("OK", mimetype="text/plain")
+    return HttpResponse("OK", content_type="text/plain")
 
 def robots(request):
     return HttpResponse("""User-agent: *
-Disallow: /kml/""", mimetype='text-plain')
+Disallow: /kml/""", content_type='text-plain')
 
 def remove_html_redirection(request):
     """

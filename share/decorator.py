@@ -35,7 +35,7 @@ class no_share(object):
         ## to the root page
         if field == 'NEVER' or not go_ahead:
             from django.http import HttpResponseRedirect
-            from django.core.urlresolvers import reverse
+            from django.urls import reverse
             
             if getattr(profile, "logbook_share"):
                 url = reverse('logbook', kwargs={"username": user.username})

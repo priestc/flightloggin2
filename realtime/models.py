@@ -4,11 +4,11 @@ from django.db import models
 from main.mixins import UserMixin
 
 class Duty(models.Model, UserMixin):
-    user = models.ForeignKey('auth.User')
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE)
     start = models.DateTimeField()
     end = models.DateTimeField(null=True, blank=True)
     
-    def __unicode__(self):
+    def __str__(self):
         return self.user.username
     
     @classmethod
@@ -140,7 +140,7 @@ class Duty(models.Model, UserMixin):
 #------------------------------------------------------------------------------
 
 class Block(models.Model):
-    duty = models.ForeignKey(Duty)
+    duty = models.ForeignKey(Duty, on_delete=models.CASCADE)
     
     block_start = models.DateTimeField()
     airborne_start = models.DateTimeField(null=True, blank=True)

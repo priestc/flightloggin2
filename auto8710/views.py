@@ -1,4 +1,4 @@
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 from django.db.models import Sum
 from logbook.models import Flight
 

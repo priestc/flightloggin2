@@ -1,5 +1,6 @@
 import os
 from django.http import HttpResponse
+from django.utils.deprecation import MiddlewareMixin
 
 to_ban =  [
     'googlebot', 'yahoo! slurp', 'bingbot', 'Baiduspider', 'YandexBot',
@@ -8,7 +9,7 @@ to_ban =  [
     'proximic', 'OPPO A33 Build', 'PetalBot' 
 ]
 
-class LimitBotsMiddleware(object):
+class LimitBotsMiddleware(MiddlewareMixin):
     
     def process_request(self, request):
         """

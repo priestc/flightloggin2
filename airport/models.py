@@ -47,15 +47,15 @@ class Location(EnhancedModel, WikiMixins):
     loc_class = models.IntegerField(choices=LOCATION_CLASS,
                                          default=0, blank=True, null=True)
                                          
-    user = models.ForeignKey(User, null=True)
+    user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
     
     identifier = models.CharField(max_length=8, db_index=True)
     icao_identifier = models.CharField(max_length=4, blank=True)
     iata_identifier = models.CharField(max_length=3, blank=True)
     local_identifier = models.CharField(max_length=8, blank=True)
     
-    country = models.ForeignKey("Country", null=True, blank=True)
-    region = models.ForeignKey("Region", null=True, blank=True)
+    country = models.ForeignKey("Country", null=True, blank=True, on_delete=models.CASCADE)
+    region = models.ForeignKey("Region", null=True, blank=True, on_delete=models.CASCADE)
     
     # vor, dme, small airport, etc
     loc_type = models.IntegerField(choices=LOCATION_TYPE, default=0)
@@ -68,7 +68,7 @@ class Location(EnhancedModel, WikiMixins):
     
     ## -----------------------------------------------------------------------
     
-    def __unicode__(self):
+    def __str__(self):
         return "%s" % self.identifier
     
     @classmethod
@@ -141,7 +141,7 @@ class Location(EnhancedModel, WikiMixins):
         return "(unassigned)"
 
     def display_name(self):
-        """Forward facing __unicode__, used in KML and similiar"""
+        """Forward facing __str__, used in KML and similiar"""
         return "%s - %s" % (self.identifier, self.name)
         
     def line_display(self):
@@ -232,9 +232,9 @@ class HistoricalIdent(EnhancedModel):
     
     identifier = models.CharField(max_length=8)
     
-    current_location = models.ForeignKey(Location)
+    current_location = models.ForeignKey(Location, on_delete=models.CASCADE)
     
-    def __unicode__(self):
+    def __str__(self):
         s = "{old} -> {new} -- {begin} - {end}"
         return s.format(old=self.identifier,
                         new=self.current_location,
@@ -256,7 +256,7 @@ class Region(EnhancedModel):
     country = models.CharField(max_length=2)
     name = models.CharField(max_length=60)
     
-    def __unicode__(self):
+    def __str__(self):
         return self.name
     
     class Meta:
@@ -275,7 +275,7 @@ class Country(models.Model):
     code = models.CharField(max_length=2, primary_key=True)
     continent = models.CharField(max_length=2)
     
-    def __unicode__(self):
+    def __str__(self):
         return self.name
     
     class Meta:
@@ -299,13 +299,13 @@ class WorldBorders(EnhancedModel):
     lat = models.FloatField()
 
     mpoly = models.MultiPolygonField()
-    objects = models.GeoManager()
+    objects = models.Manager()
 
     class Meta:
         verbose_name_plural = "World Borders"
         ordering = ('name', )
 
-    def __unicode__(self):
+    def __str__(self):
         return self.name
 
 worldborders_mapping = {
@@ -343,18 +343,18 @@ class USStates(models.Model):
     lon = models.FloatField()
     lat = models.FloatField()
     mpoly = models.MultiPolygonField(srid=4269)
-    objects = models.GeoManager()
+    objects = models.Manager()
     
     class Meta:
         verbose_name_plural = "US State Borders"
         ordering = ('name', )
     
-    def __unicode__(self):
+    def __str__(self):
         return self.name
     
     @classmethod
     def goon(cls, *args, **kwargs):
-        from annoying.functions import get_object_or_None
+        from main.shortcuts import get_object_or_None
         return get_object_or_None(cls,  *args, **kwargs)
 
 usstates_mapping = {

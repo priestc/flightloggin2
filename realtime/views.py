@@ -1,5 +1,5 @@
 import datetime
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 from main.utils import json_view
 from main.utils import ajax_timestamp_to_datetime as atd

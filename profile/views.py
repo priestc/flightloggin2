@@ -5,7 +5,7 @@ from .models import *
 
 from django.contrib.auth.decorators import login_required
 from share.decorator import no_share
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 from django.conf import settings
 

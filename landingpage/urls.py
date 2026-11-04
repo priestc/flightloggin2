@@ -1,8 +1,9 @@
-from django.conf.urls.defaults import *
+from django.urls import re_path
 
-urlpatterns = patterns('landingpage.views',
-    url(r'^$', "landingpage", name="landingpage"),
-    url(r'new_login$', 'new_login', name='new_login'),
-    url(r'reset_password$', 'reset_password', name='reset_password'),
-    url(r'fb_registration_callback', 'fb_registration_callback', name='fb_registration_callback'),
-)
+from . import views
+
+urlpatterns = [
+    re_path(r'^$', views.landingpage, name="landingpage"),
+    re_path(r'new_login$', views.new_login, name='new_login'),
+    re_path(r'reset_password$', views.reset_password, name='reset_password'),
+]

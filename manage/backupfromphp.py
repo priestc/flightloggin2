@@ -41,7 +41,7 @@ class PHPBackup(object):
         import re
         try:
             t = re.search('token=[A-za-z0-9]+', url).group()
-            u = re.search('share=[\d]+&', url).group()
+            u = re.search(r'share=[\d]+&', url).group()
         except:
             raise InvalidURL
 

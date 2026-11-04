@@ -1,3 +1,4 @@
+from django.urls import reverse
 from datetime import date
 
 from django.db import models
@@ -8,7 +9,7 @@ from plane.constants import CATEGORY_CLASSES, FAKE_CLASSES
 from main.mixins import GoonMixin
 
 class Profile(models.Model, GoonMixin):
-    user =           models.ForeignKey(User, primary_key=True)
+    user =           models.ForeignKey(User, primary_key=True, on_delete=models.CASCADE)
 
     dob =            models.DateField(
                          "Date of Birth",
@@ -101,12 +102,11 @@ class Profile(models.Model, GoonMixin):
                      )
 
 
-    def __unicode__(self):
+    def __str__(self):
         return "%s - %s" % (self.user, self.real_name)
     
-    @models.permalink
     def get_absolute_url(self):
-        return ('logbook', [self.user.username], )
+        return reverse('logbook', args=[self.user.username])
 
     class Meta:
         ordering = ('-user__date_joined', )
@@ -118,7 +118,7 @@ class Profile(models.Model, GoonMixin):
             p,c = Profile.objects.get_or_create(user__username=user)
             return p
         
-        if user.is_authenticated():     
+        if user.is_authenticated:     
             p,c = Profile.objects.get_or_create(user=user)
             return p
         
@@ -216,7 +216,7 @@ class Profile(models.Model, GoonMixin):
     openid.short_description = 'OpenID'   
 
 class Entries(models.Model):
-    user =          models.ForeignKey(User, blank=False, primary_key=True)
+    user =          models.ForeignKey(User, blank=False, primary_key=True, on_delete=models.CASCADE)
     pic =           models.BooleanField(default=True)
     sic =           models.BooleanField(default=True)
     solo =          models.BooleanField(default=True)
@@ -237,7 +237,7 @@ class Entries(models.Model):
     fo =            models.BooleanField(default=True)
     remarks =       models.BooleanField(default=True)
 
-    def __unicode__(self):
+    def __str__(self):
         return "%s" % (self.user, )
 
     def as_list(self):
@@ -247,7 +247,7 @@ class Entries(models.Model):
 
 
 class AutoButton(models.Model):
-    user =          models.ForeignKey(User, blank=False, primary_key=True)
+    user =          models.ForeignKey(User, blank=False, primary_key=True, on_delete=models.CASCADE)
     pic =           models.BooleanField(default=True)
     sic =           models.BooleanField(default=False)
     solo =          models.BooleanField(default=False)
@@ -258,7 +258,7 @@ class AutoButton(models.Model):
     xc =            models.BooleanField(default=False)
     night =         models.BooleanField(default=False)
 
-    def __unicode__(self):
+    def __str__(self):
         return "%s" % (self.user, )
     
     def as_jslist(self):
@@ -272,5 +272,13 @@ class AutoButton(models.Model):
             if getattr(self, field):
                 ret.append(field)
         return ret
-        
 
+
+def _user_get_profile(user):
+    """
+    Replacement for User.get_profile(), which Django removed in 1.7.
+    Returns (creating if needed) the user's Profile.
+    """
+    return Profile.get_for_user(user)
+
+User.get_profile = _user_get_profile

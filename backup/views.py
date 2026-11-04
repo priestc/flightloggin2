@@ -3,7 +3,7 @@ import datetime
 from share.decorator import no_share
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, Http404
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 from .classes import Backup, EmailBackup
 
@@ -15,7 +15,7 @@ def backup(request):
     
     DATE = datetime.date.today()
     
-    response = HttpResponse(sio.getvalue(), mimetype='application/zip')
+    response = HttpResponse(sio.getvalue(), content_type='application/zip')
     response['Content-Disposition'] = \
                 'attachment; filename=logbook-backup-%s.tsv.zip' % DATE
 
@@ -34,7 +34,7 @@ def emailbackup(request):
     email = EmailBackup(request.display_user)
     sent = email.send()
     
-    return HttpResponse(sent, mimetype='text-plain')
+    return HttpResponse(sent, content_type='text-plain')
 
 @render_to('remove_email.html')
 def change_email(request):

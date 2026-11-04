@@ -6,17 +6,17 @@ import os
 import re
 import sys
 
-from psycopg2 import IntegrityError
-from termcolor import colored
+from django.db import IntegrityError
+
+try:
+    from termcolor import colored
+except ImportError:
+    def colored(text, *args, **kwargs):
+        return text
 
 
 
 
-sys.path = ['/srv/', '/srv/flightloggin/'] + sys.path
-from flightloggin import settings
-
-from django.core.management import setup_environ
-setup_environ(settings)
 
 
 from django.conf import settings

@@ -1,6 +1,6 @@
 import datetime
 
-from django.utils.datastructures import SortedDict
+SortedDict = dict  # dicts keep insertion order in Python 3.7+
 from django.utils.dateformat import format
 from django.db.models import Count
 

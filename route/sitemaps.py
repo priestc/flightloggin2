@@ -12,7 +12,7 @@ class RouteSitemap(Sitemap):
                     .distinct()
     
     def location(self, item):
-        from django.core.urlresolvers import reverse
+        from django.urls import reverse
         try:
             return reverse("profile-route", kwargs={"r": item})
         except:

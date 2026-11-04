@@ -38,7 +38,7 @@ class RouteFolder(BaseFolder):
             
         self.figure_qs()
     
-    def __unicode__(self):
+    def __str__(self):
         return "<RouteFolder: %s routes>" % len(self.rendered_routes)
 
     def figure_qs(self):
@@ -87,7 +87,7 @@ class AirportFolder(BaseFolder):
             
         self.figure_qs()
 
-    def __unicode__(self):
+    def __str__(self):
         return "<AirportFolder: %s points>" % len(self.rendered_airports)
 
     def figure_qs(self):
@@ -120,7 +120,7 @@ def folders_to_kmz_response(folders, title=None,
     kml = kml.encode('utf-8')
     
     if not compression:
-        return HttpResponse(kml, mimetype="text/plain")
+        return HttpResponse(kml, content_type="text/plain")
     
     #################################
      
@@ -166,7 +166,7 @@ def folders_to_kmz_response(folders, title=None,
     z.close()
     
     return HttpResponse(sio.getvalue(),
-                        mimetype="application/vnd.google-earth.kmz")
+                        content_type="application/vnd.google-earth.kmz")
 
 ###############################################################################
 

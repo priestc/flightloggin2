@@ -1,3 +1,4 @@
+from django.urls import reverse
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils.safestring import mark_safe
@@ -17,13 +18,13 @@ class Flight(EnhancedModel):
     objects =  QuerySetManager(FlightQuerySet)
 
     date =     models.DateField()
-    user =     models.ForeignKey(User, blank=False, editable=False)
+    user =     models.ForeignKey(User, blank=False, editable=False, on_delete=models.CASCADE)
     remarks =  models.TextField(blank=True)
 
-    plane =    models.ForeignKey(Plane, default=settings.UNKNOWN_PLANE_ID)
+    plane =    models.ForeignKey(Plane, default=settings.UNKNOWN_PLANE_ID, on_delete=models.CASCADE)
     
     route_string = models.TextField(blank=True, null=True)
-    route =    models.ForeignKey(Route, related_name="flight")
+    route =    models.ForeignKey(Route, related_name="flight", on_delete=models.CASCADE)
 
     total =    models.FloatField("Total Time",            default=0)
     pic =      models.FloatField("PIC",                   default=0)
@@ -62,16 +63,15 @@ class Flight(EnhancedModel):
         ordering = ["-id"]
         get_latest_by = 'date'
         
-    def __unicode__(self):
+    def __str__(self):
         return "%s -- %s" % (self.date, self.remarks)
     
-    @models.permalink
     def get_absolute_url(self):
         """
         All perma links for each flight instance point to the owner user's
         logbook page
         """
-        return ('logbook', [self.user.username])
+        return reverse('logbook', args=[self.user.username])
     
     def save(self, *args, **kwargs):
         try:
@@ -523,7 +523,7 @@ class Flight(EnhancedModel):
 ######################################################################################################
 
 class Columns(models.Model):
-    user =      models.ForeignKey(User, blank=False, primary_key=True)
+    user =      models.ForeignKey(User, blank=False, primary_key=True, on_delete=models.CASCADE)
     
     date =      True
     
@@ -697,5 +697,5 @@ class Columns(models.Model):
 
         return "\n".join(ret)
 
-    def __unicode__(self):
+    def __str__(self):
         return self.user.username

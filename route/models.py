@@ -2,6 +2,7 @@ import re
 
 from django.contrib.gis.db import models
 from django.db.models import Q
+from django.contrib.gis.db.models import Collect
 
 from share.middleware import share
 from airport.models import Location, HistoricalIdent
@@ -12,15 +13,15 @@ from main.enhanced_model import QuerySetManager, EnhancedModel
 
 class RouteBase(models.Model):
     
-    route =    models.ForeignKey("Route")
+    route =    models.ForeignKey("Route", on_delete=models.CASCADE)
     
-    location =  models.ForeignKey(Location, null=True, blank=True)
+    location =  models.ForeignKey(Location, null=True, blank=True, on_delete=models.CASCADE)
     unknown =  models.CharField(max_length=30, blank=True, null=True)
     sequence = models.PositiveIntegerField()
     
     land = models.BooleanField()
     
-    def __unicode__(self):
+    def __str__(self):
         
         loc_class = self.loc_class
         
@@ -109,7 +110,7 @@ class Route(EnhancedModel):
     land_points = None
     all_points = None
     
-    def __unicode__(self):
+    def __str__(self):
         return self.simple_rendered or "Empty"
     
     def owner(self):
@@ -260,7 +261,7 @@ class Route(EnhancedModel):
         if not a:
             a = self._get_AllPoints()
         
-        mp = a.collect()
+        mp = a.aggregate(mp=Collect('location'))['mp']
         
         dist = []
         from .utils import coord_dist
@@ -292,7 +293,7 @@ class Route(EnhancedModel):
         if not a:
             a = self._get_AllPoints()
         
-        mp = a.collect()
+        mp = a.aggregate(mp=Collect('location'))['mp']
         start = a[0].location
         
         dist = []

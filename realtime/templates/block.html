@@ -17,27 +17,27 @@
         </tr>
         <tr>
             <td>
-                {% ifequal block.pointer "start_block" %}
+                {% if block.pointer == "start_block" %}
                 <input type="button" value="Start Block Now">
-                {% endifequal %}
+                {% endif %}
             </td>
                 
             <td>
-                {% ifequal block.pointer "start_airborne" %}
+                {% if block.pointer == "start_airborne" %}
                 <input type="button" value="Take Off Now">
-                {% endifequal %}
+                {% endif %}
             </td>
             
             <td>
-                {% ifequal block.pointer "end_airborne" %}
+                {% if block.pointer == "end_airborne" %}
                 <input type="button" value="Land Now">
-                {% endifequal %}
+                {% endif %}
             </td>
             
             <td>
-                {% ifequal block.pointer "end_block" %}
+                {% if block.pointer == "end_block" %}
                 <input type="button" value="Close Block Now">
-                {% endifequal %}
+                {% endif %}
             </td>
         </tr>
     </table>

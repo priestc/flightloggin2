@@ -8,7 +8,7 @@ class UsersToday(models.Model):
     class Meta:
         get_latest_by = 'date'
         
-    def __unicode__(self):
+    def __str__(self):
         return "%s (%s)" % (self.date, self.logged_today.count())
     
     def users_count(self):

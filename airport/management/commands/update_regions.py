@@ -1,6 +1,5 @@
-from optparse import make_option
 
-from django.core.management.base import NoArgsCommand
+from django.core.management.base import BaseCommand
 from django.conf import settings
 
 import datetime
@@ -14,18 +13,11 @@ from warnings import warn
 from airport.models import Region, Country
 from termcolor import colored
 
-class Command(NoArgsCommand):
+class Command(BaseCommand):
     help = 'Update the Region database'
     
-    option_list = NoArgsCommand.option_list + (
-        make_option(
-            '--download',
-            '-d',
-            dest='download',
-            action='store_true',
-            help="Download the latest csv from OurAirports",
-        ),
-    )
+    def add_arguments(self, parser):
+        parser.add_argument('--download', '-d', dest='download', action='store_true', help="Download the latest csv from OurAirports")
 
     def handle(self, *args, **options):
         path = os.path.join(settings.PROJECT_ROOT, 'airport', 'csv', 'regions.csv')

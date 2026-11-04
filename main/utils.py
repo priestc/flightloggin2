@@ -8,9 +8,9 @@ def hash_ten(value, length=10):
 
 
 from django.http import HttpResponse
-from django.utils import simplejson
+import json as simplejson
 from django.core.mail import mail_admins
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 import sys
 
 
@@ -54,7 +54,7 @@ def json_view(func):
 #                        'text': msg}
 
         json = simplejson.dumps(response)
-        return HttpResponse(json, mimetype='application/json')
+        return HttpResponse(json, content_type='application/json')
     return wrap
 
 def ajax_timestamp_to_datetime(s):
@@ -68,7 +68,7 @@ def ajax_timestamp_to_datetime(s):
 
 import subprocess
 import base64
-import simplejson
+import json as simplejson
 
 def track(event, properties=None):
     """

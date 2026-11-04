@@ -5,9 +5,6 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 from django.utils.safestring import mark_safe
 
-from tagging.fields import TagField
-import tagging
-from tagging.models import Tag
 
 from main.mixins import GoonMixin
 from .constants import *
@@ -15,12 +12,33 @@ from .constants import *
 from .utils import PlaneQuerySet
 from main.enhanced_model import QuerySetManager, EnhancedModel
 
+def parse_tag_input(text):
+    """
+    Split a tag string into a sorted list of unique tag names, following the
+    rules django-tagging used: if the string contains a comma, tags are
+    comma-separated; otherwise they are space-separated. Double quotes
+    group words into a single tag.
+    """
+    if not text:
+        return []
+    text = text.strip()
+    if '"' in text:
+        quoted = re.findall(r'"([^"]+)"', text)
+        rest = re.sub(r'"[^"]*"', ' ', text)
+        parts = quoted + re.split(r'[,\s]+' if ',' not in rest else r',', rest)
+    elif ',' in text:
+        parts = text.split(',')
+    else:
+        parts = text.split()
+    return sorted({p.strip() for p in parts if p.strip()})
+
+
 class Plane(EnhancedModel):
 
     objects =        QuerySetManager(PlaneQuerySet)
 
     tailnumber =     models.CharField(                        max_length=32, help_text="e.g. N12345")
-    user =           models.ForeignKey(                       User, blank=True, null=True)
+    user =           models.ForeignKey(                       User, blank=True, null=True, on_delete=models.CASCADE)
 
     type =           models.CharField(    "Type Designator",  max_length=32, blank=True, help_text="e.g. C-152, BE-76")
     model =          models.CharField(    "Model Name",       max_length=32, blank=True, help_text="e.g. Skyhawk, Duchess")
@@ -32,7 +50,7 @@ class Plane(EnhancedModel):
     retired =        models.BooleanField(default=False)
     fuel_burn =      models.CharField("Fuel Burn", max_length=12, blank=True, help_text="e.g. 5.6gph, 650pph")
     
-    tags =           TagField()
+    tags =           models.CharField(max_length=255, blank=True)
     
     class Meta:
         ordering = ["manufacturer", 'type', 'tailnumber']
@@ -86,7 +104,7 @@ class Plane(EnhancedModel):
                    .order_by('user__username')\
                    .distinct()
                    
-    def __unicode__(self):
+    def __str__(self):
         if self.type:
             disp = " (%s)" % self.type
         elif self.model:
@@ -167,22 +185,10 @@ class Plane(EnhancedModel):
         return " ".join(ret)
     
     def get_tags(self):
-        tags = Tag.objects.get_for_object(self)
-        ret = []
-        for tag in tags:
-            ret.append(tag.name)
-        
-        return ret
-        
+        return parse_tag_input(self.tags)
+
     def get_tags_quote(self):
-        tags = Tag.objects.get_for_object(self)
-        ret = []
-        
-        for tag in tags:
-            if tag.name.find(' ') > 0:
-                tag = "\"" + tag.name + "\""
-            ret.append(str(tag))
-        return ret
+        return ['"%s"' % t if ' ' in t else t for t in self.get_tags()]
 
     def is_turbine(self):
         return Plane.goon(pk=self.pk, tags__icontains="turbine") == self

@@ -1,7 +1,7 @@
 import datetime
 
 from django.views.decorators.cache import cache_page
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 from route.models import Route
 from share.decorator import secret_key
@@ -14,7 +14,6 @@ from .constants import STATS_TITLES
 def site_stats(request):
     
     ss = Stat()
-    ss.openid()
     
     from .constants import STATS_TITLES as t
     
@@ -48,7 +47,7 @@ def save_to_db(request):
     """
     
     from django.http import HttpResponse
-    return HttpResponse(str(stop-start), mimetype='text/plain')
+    return HttpResponse(str(stop-start), content_type='text/plain')
 
 @cache_page(60 * 60 * 3)
 def stats_graph(request, item, ext):

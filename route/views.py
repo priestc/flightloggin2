@@ -1,6 +1,6 @@
 from django.http import HttpResponse
 from .models import Route
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 @render_to('route_profile.html')
 def route_profile(request, r):
@@ -10,9 +10,10 @@ def route_profile(request, r):
     from .models import RouteBase
     from plane.models import Plane
     from django.db.models import Sum
-   
-    return HttpResponse("This feature has been temporarily disabled for performance reasons.")
- 
+
+    if not request.user.is_authenticated:
+        return HttpResponse("This feature has been temporarily disabled for performance reasons.")
+
     try:
         route = Route.objects.filter(simple_rendered__iexact=r)[0]
         rbs = RouteBase.objects\

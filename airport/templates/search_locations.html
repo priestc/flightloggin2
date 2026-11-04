@@ -30,13 +30,13 @@
         {% endif %}
 
 
-            {% ifequal result.loc_class 1 %}
+            {% if result.loc_class == 1 %}
                 {% url "profile-airport" result.identifier as url %}
-            {% endifequal %}
+            {% endif %}
 
-            {% ifequal result.loc_class 2 %}
+            {% if result.loc_class == 2 %}
                 {% url "profile-navaid" result.identifier as url %}
-            {% endifequal %}
+            {% endif %}
 
         <tr>
             <td><a href="{{ url }}">{{ result.identifier }}</a></td>

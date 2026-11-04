@@ -42,11 +42,11 @@
 	                    Logged in as: <span class="logged_user">{{ user.username }}</span>
                     {% endif %}
 
-                    {% ifnotequal request.user request.display_user %}
+                    {% if request.user != request.display_user %}
                     {% if request.display_user %}
 	                    <br>Viewing the logbook of: <span class="display_user">{{ request.display_user }}</span>
 	                {% endif %}
-                    {% endifnotequal %}
+                    {% endif %}
 
                     {% if not user.is_authenticated %}
                         <br><a href="{% url 'landingpage' %}">Sign-in/Register</a>

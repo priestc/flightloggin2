@@ -1,0 +1,13 @@
+Django>=5.2,<5.3
+psycopg[binary]>=3.2
+dj-pagination>=2.5
+django-gravatar2>=1.4.5
+whitenoise>=6.7
+gunicorn>=23
+sentry-sdk>=2
+python-dateutil>=2.9
+numpy>=2
+matplotlib>=3.9
+reportlab>=4
+Pillow>=11
+termcolor>=2

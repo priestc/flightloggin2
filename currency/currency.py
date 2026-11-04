@@ -5,7 +5,7 @@ from dateutil.relativedelta import *
 
 def minus_alert(alert_time, expire):
     try:
-        number, unit = re.match("^(\d+)([a-z]+)$", alert_time).groups()
+        number, unit = re.match(r"^(\d+)([a-z]+)$", alert_time).groups()
     except:
         raise ValueError("FL: Invalid unit formatting")
     
@@ -20,7 +20,7 @@ def minus_alert(alert_time, expire):
 
 def get_date(expire_time, start):
     try:
-        number, unit = re.match("^(\d+)([a-z]+)$", expire_time).groups()
+        number, unit = re.match(r"^(\d+)([a-z]+)$", expire_time).groups()
     except:
         raise ValueError("FL: Invalid unit formatting")
     

@@ -32,7 +32,7 @@ class PDF(object):
                              .select_related()
                              
         cd = 'attachment; filename=logbook{0}.pdf'.format(self.s_date)
-        self.response = HttpResponse(mimetype='application/pdf')
+        self.response = HttpResponse(content_type='application/pdf')
         self.response['Content-Disposition'] = cd
         
         self.doc = SimpleDocTemplate(self.response,

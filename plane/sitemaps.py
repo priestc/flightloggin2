@@ -17,7 +17,7 @@ class TailnumberSitemap(Sitemap):
     
     def location(self, item):
         item = item.replace(' ','')
-        from django.core.urlresolvers import reverse
+        from django.urls import reverse
         try:
             return reverse("profile-tailnumber", kwargs={"tn": item})
         except:
@@ -40,7 +40,7 @@ class TypeSitemap(Sitemap):
     
     def location(self, item):
         item = item.replace(' ','')
-        from django.core.urlresolvers import reverse
+        from django.urls import reverse
         try:
             return reverse("profile-type", kwargs={"ty": item})
         except:
@@ -61,7 +61,7 @@ class ModelSitemap(Sitemap):
     
     def location(self, item):
         item = item.replace(' ','_')
-        from django.core.urlresolvers import reverse
+        from django.urls import reverse
         try:
             return reverse("profile-model", kwargs={"model": item})
         except:

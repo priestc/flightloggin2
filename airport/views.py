@@ -1,11 +1,12 @@
 import json
 
 from django.http import Http404, HttpResponse, HttpResponseRedirect, HttpResponseBadRequest
-from django.core.urlresolvers import reverse
+from django.urls import reverse
+from django.contrib.gis.db.models.functions import Distance
 from django.contrib.gis.geos import GEOSGeometry
 
 from share.decorator import secret_key
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 from .models import Location, HistoricalIdent
 
 from main.utils import track
@@ -87,7 +88,7 @@ def search_airport(request):
     
     return locals()
 
-@render_to('wiki_airport.html', mimetype="text/plain") #application/xml")
+@render_to('wiki_airport.html', content_type="text/plain") #application/xml")
 def export_to_xml(request, index):
     """
     Export all airports to an XML file for inputting into wikiPLANEia
@@ -130,7 +131,7 @@ def nearby_airports(request):
 
     airports = Location.objects\
                        .exclude(location=None)\
-                       .distance(point)\
+                       .annotate(distance=Distance('location', point))\
                        .order_by('distance')
     
     if type_ == 'land':
@@ -147,7 +148,7 @@ def nearby_airports(request):
             out.append(a)
 
     track('api-nearby-aiports', {'username': request.user.username})
-    return HttpResponse(json.dumps(out), mimetype="application/json")
+    return HttpResponse(json.dumps(out), content_type="application/json")
 
 
 

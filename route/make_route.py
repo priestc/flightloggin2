@@ -1,5 +1,7 @@
 import re
 
+from django.contrib.gis.db.models.functions import Distance
+
 from airport.models import Location, HistoricalIdent
 from .models import RouteBase, Route
 
@@ -70,7 +72,7 @@ class MakeRoute(object):
             if navaid.count() > 1:
                 #run another query to find the nearest
                 last_point = last_rb.location 
-                navaid = navaid.distance(last_point.location)\
+                navaid = navaid.annotate(distance=Distance('location', last_point.location))\
                                .order_by('distance')[0]
                                
             elif navaid.count() == 0:

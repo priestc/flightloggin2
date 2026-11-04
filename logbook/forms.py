@@ -5,7 +5,7 @@ from django.conf import settings
 from django.forms import ModelForm, ModelChoiceField
 from django.contrib.admin import widgets
 from django.forms.widgets import TextInput, HiddenInput, Select, flatatt
-from django.forms.util import ValidationError
+from django.forms.utils import ValidationError
 from django.db.models import Max
 
 from .models import *

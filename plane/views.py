@@ -4,10 +4,10 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseRedirect
 from django.contrib.auth.models import User
 from django.db.models import Sum, Avg, Max
-from django.core.urlresolvers import reverse 
+from django.urls import reverse 
 from django.views.decorators.cache import cache_page
 
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 from share.decorator import no_share
 from logbook.models import Flight
@@ -251,7 +251,7 @@ def user_planes(request):
         }
         ret.append(p)
 
-    return HttpResponse(json.dumps(ret), mimetype="application/json")
+    return HttpResponse(json.dumps(ret), content_type="application/json")
 
 
 

@@ -497,7 +497,7 @@ flight_popup = """
 #table_holder                               {overflow: hidden;
                                              width: 100%%}
 
-#flight_left_table                          {width: 53\%%;
+#flight_left_table                          {width: 53\\%%;
                                              border: 0px solid black;
                                              float: left;
                                              margin-right: -10px}

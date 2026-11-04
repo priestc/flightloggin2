@@ -59,7 +59,7 @@ def logbook_url(user, page):
     Redirect the user to their logbook page, if the page==0, just redirect
     them to plain ol' logbook.html
     """
-    from django.core.urlresolvers import reverse
+    from django.urls import reverse
     
     if int(page) == 0 or not page:
         kwargs = {'username': user.username}
@@ -82,33 +82,17 @@ def proper_plane_widget(profile):
         return PlaneTextInput()
 
 def expire_logbook_cache_totals(user=None):
-
     from django.core.cache import cache
-    from django.utils.hashcompat import md5_constructor
-    from django.utils.http import urlquote
+    from django.core.cache.utils import make_template_fragment_key
 
-    fragment_name = 'logbook_totals'
-    variables = [user,]
-    
-    args = md5_constructor(':'.join([urlquote(var) for var in variables]))
-    cache_key = 'template.cache.%s.%s' % (fragment_name, args.hexdigest())
-    cache.delete(cache_key)
-    
+    cache.delete(make_template_fragment_key('logbook_totals', [user]))
 
 
 def expire_logbook_cache_page(user=None, page=None):
-
     from django.core.cache import cache
-    from django.utils.hashcompat import md5_constructor
-    from django.utils.http import urlquote
+    from django.core.cache.utils import make_template_fragment_key
 
-    fragment_name = 'logbook'
-    variables = [page, user]
-    
-    args = md5_constructor(':'.join([urlquote(var) for var in variables]))
-    cache_key = 'template.cache.%s.%s' % (fragment_name, args.hexdigest())
-    cache.delete(cache_key)
-    
+    cache.delete(make_template_fragment_key('logbook', [page, user]))
     expire_logbook_cache_totals(user)
     
 

@@ -79,7 +79,7 @@ class UserMixin(object):
 
 ###############################################################################
 
-from annoying.functions import get_object_or_None
+from main.shortcuts import get_object_or_None
 from django.shortcuts import get_object_or_404
 
 class GoonMixin(object):

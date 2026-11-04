@@ -1,45 +1,20 @@
 import datetime
-from optparse import make_option
 
-from django.core.management.base import NoArgsCommand
+from django.core.management.base import BaseCommand
 
 from django.contrib.auth.models import User
 
 from backup.classes import Backup, EmailBackup
 from backup.models import UsersToday
 
-class Command(NoArgsCommand):
+class Command(BaseCommand):
     help = 'Sends email backups to each user depending on their preferences'
     
-    option_list = NoArgsCommand.option_list + (
-            make_option('--weekly',
-                        '-w',
-                        dest='weekly',
-                        action='store_true',
-                        help="Do the weekly schedule",
-            ),
-            
-            make_option('--monthly',
-                        '-m',
-                        dest='monthly',
-                        action='store_true',
-                        help="Do the monthly schedule",
-            ),
-            
-            make_option('--daily',
-                        '-d',
-                        dest='daily',
-                        action='store_true',
-                        help="Do the daily schedule",
-            ),
-            
-            make_option('--biweekly',
-                        '-b',
-                        dest='biweekly',
-                        action='store_true',
-                        help="Do the biweekly schedule",
-            ),
-    )
+    def add_arguments(self, parser):
+        parser.add_argument('--weekly', '-w', dest='weekly', action='store_true', help="Do the weekly schedule")
+        parser.add_argument('--monthly', '-m', dest='monthly', action='store_true', help="Do the monthly schedule")
+        parser.add_argument('--daily', '-d', dest='daily', action='store_true', help="Do the daily schedule")
+        parser.add_argument('--biweekly', '-b', dest='biweekly', action='store_true', help="Do the biweekly schedule")
     
     def handle(self, *args, **options):
         

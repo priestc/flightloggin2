@@ -5,7 +5,6 @@ from django import forms
 
 from .models import *
 from logbook.fuel_burn import FuelBurn
-from tagging.forms import TagField
 
 
 def clean_tailnumber(self):
@@ -52,9 +51,10 @@ def clean_fuel_burn(self):
     return fuel_burn
 
 class PopupPlaneForm(ModelForm):
-    tags = TagField(widget=forms.Textarea, required=False)
+    tags = forms.CharField(widget=forms.Textarea, required=False, max_length=255)
     class Meta:
         model = Plane
+        fields = '__all__'
     
     ## add these functions to the class this way so we don't have to duplicate
     ## code when adding them to the mass entry form as well...

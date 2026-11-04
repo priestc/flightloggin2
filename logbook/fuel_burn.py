@@ -1,5 +1,5 @@
 import re
-from django.forms.util import ValidationError
+from django.forms.utils import ValidationError
         
 class FuelBurn(object):
     """

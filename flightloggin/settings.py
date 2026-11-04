@@ -1,125 +1,101 @@
-# Django settings for flightloggin project.
+"""
+Django settings for FlightLoggin'.
 
-import os, sys
-PROJECT_ROOT = os.path.abspath(os.path.join(__file__, '..', '..'))
+Everything that differs between machines (secrets, database, debug) comes
+from environment variables. For local development, values can instead be
+put in flightloggin/settings_local.py (gitignored), which is imported last.
+"""
+import os
 
-ADMINS = (
-    # ('Your Name', 'your_email@example.com'),
-)
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
+def env(name, default=None):
+    return os.environ.get(name, default)
+
+
+def env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+DEBUG = env_bool('DJANGO_DEBUG', False)
+
+SECRET_KEY = env('DJANGO_SECRET_KEY', 'insecure-dev-key-only' if DEBUG else None)
+
+ALLOWED_HOSTS = [
+    h.strip() for h in
+    env('DJANGO_ALLOWED_HOSTS', 'flightlogg.in,www.flightlogg.in,localhost,127.0.0.1').split(',')
+    if h.strip()
+]
+CSRF_TRUSTED_ORIGINS = ['https://flightlogg.in', 'https://www.flightlogg.in']
+
+ADMINS = [('Chris', 'nbvfour@gmail.com')]
 MANAGERS = ADMINS
 
-SECRET_KEY = 'sddjsdfjsdgfjhdgsjfhgdsjfhwnbcgsdjfbmenbfwjg'
-
-ALLOWED_HOSTS = ['flightlogg.in', 'localhost:8000']
-
-# Local time zone for this installation. Choices can be found here:
-# http://en.wikipedia.org/wiki/List_of_tz_zones_by_name
-# although not all choices may be available on all operating systems.
-# On Unix systems, a value of None will cause Django to use the same
-# timezone as the operating system.
-# If running in a Windows environment this must be set to the same as your
-# system time zone.
 TIME_ZONE = 'America/Chicago'
-
-# Language code for this installation. All choices can be found here:
-# http://www.i18nguy.com/unicode/language-identifiers.html
 LANGUAGE_CODE = 'en-us'
-
 SITE_ID = 1
-
-# If you set this to False, Django will make some optimizations so as not
-# to load the internationalization machinery.
 USE_I18N = False
-
-# If you set this to False, Django will not format dates, numbers and
-# calendars according to the current locale.
-USE_L10N = False
-
-# If you set this to False, Django will not use timezone-aware datetimes.
 USE_TZ = True
 
-# Absolute filesystem path to the directory that will hold user-uploaded files.
-# Example: "/home/media/media.lawrence.com/media/"
-MEDIA_ROOT = ''
+# Existing tables use 32-bit integer primary keys.
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
-# URL that handles the media served from MEDIA_ROOT. Make sure to use a
-# trailing slash.
-# Examples: "http://media.lawrence.com/media/", "http://example.com/media/"
-MEDIA_URL = ''
+###############################################################################
+# Database
 
-# Absolute path to the directory static files should be collected to.
-# Don't put anything in this directory yourself; store your static files
-# in apps' "static/" subdirectories and in STATICFILES_DIRS.
-# Example: "/home/media/media.lawrence.com/static/"
-STATIC_ROOT = os.path.join(PROJECT_ROOT, 'static')
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.contrib.gis.db.backends.postgis',
+        'NAME': env('DB_NAME', 'logbook'),
+        'USER': env('DB_USER', ''),
+        'PASSWORD': env('DB_PASSWORD', ''),
+        'HOST': env('DB_HOST', ''),
+        'PORT': env('DB_PORT', ''),
+        'CONN_MAX_AGE': 60,
+    }
+}
 
-# URL prefix for static files.
-# Example: "http://media.lawrence.com/static/"
+if env('GDAL_LIBRARY_PATH'):
+    GDAL_LIBRARY_PATH = env('GDAL_LIBRARY_PATH')
+if env('GEOS_LIBRARY_PATH'):
+    GEOS_LIBRARY_PATH = env('GEOS_LIBRARY_PATH')
+
+###############################################################################
+# Static and media files
+
 STATIC_URL = '/static/'
+STATIC_ROOT = env('STATIC_ROOT', os.path.join(PROJECT_ROOT, 'static'))
+STATICFILES_DIRS = [os.path.join(PROJECT_ROOT, 'static_external')]
 
-# Additional locations of static files
-STATICFILES_DIRS = (
-    # Put strings here, like "/home/html/static" or "C:/www/django/static".
-    # Always use forward slashes, even on Windows.
-    # Don't forget to use absolute paths, not relative paths.
-    os.path.join(PROJECT_ROOT, 'static_external'),
-)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = env('MEDIA_ROOT', os.path.join(PROJECT_ROOT, 'media'))
 
-# List of finder classes that know how to find static files in
-# various locations.
-STATICFILES_FINDERS = (
-    'django.contrib.staticfiles.finders.FileSystemFinder',
-    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
-#    'django.contrib.staticfiles.finders.DefaultStorageFinder',
-)
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
-# List of callables that know how to import templates from various sources.
-TEMPLATE_LOADERS = (
-    'django.template.loaders.filesystem.Loader',
-    'django.template.loaders.app_directories.Loader',
-#     'django.template.loaders.eggs.Loader',
-)
+###############################################################################
+# Applications
 
-MIDDLEWARE_CLASSES = (
-    'django.middleware.common.CommonMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    #'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'share.middleware.share.ShareMiddleware',
-    'googlebot.middleware.LimitBotsMiddleware',
-    'pipeline.middleware.MinifyHTMLMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    # Uncomment the next line for simple clickjacking protection:
-    # 'django.middleware.clickjacking.XFrameOptionsMiddleware',
-)
-
-ROOT_URLCONF = 'flightloggin.urls'
-
-# Python dotted path to the WSGI application used by Django's runserver.
-WSGI_APPLICATION = 'flightloggin.wsgi.application'
-
-TEMPLATE_DIRS = (
-    # Put strings here, like "/home/html/django_templates" or "C:/www/django/templates".
-    # Always use forward slashes, even on Windows.
-    # Don't forget to use absolute paths, not relative paths.
-    os.path.join(PROJECT_ROOT, 'static_internal', 'templates'),
-)
-
-INSTALLED_APPS = (
+INSTALLED_APPS = [
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.sites',
     'django.contrib.messages',
+    'whitenoise.runserver_nostatic',
     'django.contrib.staticfiles',
     'django.contrib.admin',
     'django.contrib.humanize',
     'django.contrib.gis',
     'django.contrib.sitemaps',
-    # Uncomment the next line to enable admin documentation:
-    # 'django.contrib.admindocs',
 
     'logbook',
     'records',
@@ -132,60 +108,146 @@ INSTALLED_APPS = (
     'realtime',
     'backup',
     'maps',
-    'realtime',
     'graphs',
     'currency',
     'auto8710',
     'sigs',
     'milestones',
     'manage',
-    'easydump',
     'style',
-    #'etsy_colors',
     'landingpage',
     'badges',
-    'twice_scroll',
 
-    'raven.contrib.django',
-    'tagging',
-    'pagination',
-    'gravatar',
-    'django_openid_auth',
-)
+    'dj_pagination',
+    'django_gravatar',
+]
 
-################
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    # TODO: CSRF protection was disabled in the original project. Turning it
+    # on requires adding {% csrf_token %} to every POST form.
+    # 'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'dj_pagination.middleware.PaginationMiddleware',
+    'share.middleware.share.ShareMiddleware',
+    'googlebot.middleware.LimitBotsMiddleware',
+]
 
-POSTGIS_TEMPLATE='template_postgis'
+ROOT_URLCONF = 'flightloggin.urls'
+WSGI_APPLICATION = 'flightloggin.wsgi.application'
 
-AUTH_PROFILE_MODULE = 'profile.Profile'
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [os.path.join(PROJECT_ROOT, 'static_internal', 'templates')],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.contrib.auth.context_processors.auth',
+                'django.template.context_processors.static',
+                'django.template.context_processors.debug',
+                'django.template.context_processors.request',
+                'django.template.context_processors.media',
+                'django.contrib.messages.context_processors.messages',
+                'main.context_processors.user_label',
+                'main.context_processors.proper_ad',
+                'main.context_processors.old_browser',
+                'main.context_processors.figure_navbar',
+                'main.context_processors.site_url',
+                'badges.context_processors.badge_count',
+            ],
+            'builtins': ['django.templatetags.static'],
+        },
+    },
+]
 
-TEMPLATE_CONTEXT_PROCESSORS = (
-    'django.contrib.auth.context_processors.auth',
-    'django.core.context_processors.static',
-    'django.core.context_processors.debug',
-    'django.core.context_processors.request',
-    'django.contrib.messages.context_processors.messages',
-    'django.core.context_processors.media',
-    'main.context_processors.user_label',
-    'main.context_processors.proper_ad',
-    'main.context_processors.old_browser',
-    'main.context_processors.figure_navbar',
-    'main.context_processors.site_url',
-    'badges.context_processors.badge_count'
-)
+###############################################################################
+# Auth
 
-from django.template.loader import add_to_builtins
-add_to_builtins('django.contrib.staticfiles.templatetags.staticfiles')
+AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
+LOGIN_URL = '/'
+LOGIN_REDIRECT_URL = '/logbook'
 
-AUTHENTICATION_BACKENDS = (
-    'django_openid_auth.auth.OpenIDBackend',
-    'django.contrib.auth.backends.ModelBackend',
-)
+###############################################################################
+# Cache
 
-from .settings_app import *
-from .settings_local import *
-from .settings_email import *
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': env('CACHE_DIR', '/tmp/flightloggin-cache'),
+    }
+}
 
-INSTALLED_APPS = INSTALLED_APPS + DEV_APPS
+###############################################################################
+# Email
 
-REGEX_USERNAME = "[\w\d.]{3,30}"
+EMAIL_HOST = env('EMAIL_HOST', 'email-smtp.us-east-1.amazonaws.com')
+EMAIL_PORT = int(env('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = True
+DEFAULT_FROM_EMAIL = 'info@flightlogg.in'
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+###############################################################################
+# Logging / error reporting
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {'format': '%(levelname)s %(asctime)s %(module)s %(message)s'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'verbose'},
+    },
+    'root': {'level': 'INFO', 'handlers': ['console']},
+}
+
+SENTRY_DSN = env('SENTRY_DSN')
+if SENTRY_DSN:
+    import sentry_sdk
+    sentry_sdk.init(dsn=SENTRY_DSN)
+
+###############################################################################
+# FlightLoggin' settings
+
+REGEX_USERNAME = r"[\w\d.]{3,30}"
+
+DEMO_USER_ID = int(env('DEMO_USER_ID', '2'))
+UNKNOWN_PLANE_ID = int(env('UNKNOWN_PLANE_ID', '90'))
+COMMON_USER_ID = int(env('COMMON_USER_ID', '1'))
+
+# the url title where the states will show up, eg: /states/<user>
+STATES_URL = 'states'
+UPLOADS_DIR = env('UPLOADS_DIR', '/tmp/fl-uploads')
+BASE_MAP_PATH = env('BASE_MAP_PATH', os.path.join(PROJECT_ROOT, 'media', 'states'))
+BADGES_ENABLE = True
+
+GOOGLE_ANALYTICS_CODE = env('GOOGLE_ANALYTICS_CODE', '')
+GOOGLE_MAPS_KEY = env('GOOGLE_MAPS_KEY', '')
+MIXPANEL_TOKEN = env('MIXPANEL_TOKEN', '')
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+###############################################################################
+# Local overrides (development only; gitignored)
+
+try:
+    from .settings_local import *  # noqa: F401,F403
+except ImportError:
+    pass
+
+if 'django_extensions' not in INSTALLED_APPS and DEBUG:
+    try:
+        import django_extensions  # noqa: F401
+        INSTALLED_APPS.append('django_extensions')
+    except ImportError:
+        pass

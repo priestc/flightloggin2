@@ -15,8 +15,10 @@ class MostCommonPlane(object):
     p = "??"
       
     def __call__(self):
+        # Build the queryset when called, not at import time (models are
+        # not loaded yet when this module is imported).
         derp = ""
-        for i,item in enumerate(self.p):
+        for i,item in enumerate(self.get_p()):
             # when the ident is the model, some will have a space, so replace
             # that space with an underscore (for a better URL)
             ident = item[self.title].replace(" ", "_")
@@ -29,8 +31,8 @@ class MostCommonManu(MostCommonPlane):
     title = "manufacturer"
     count = "c"
     
-    def __init__(self):
-        self.p = Plane.objects\
+    def get_p(self):
+        return Plane.objects\
                       .user('ALL')\
                       .exclude(flight=None)\
                       .exclude(manufacturer='')\
@@ -42,8 +44,8 @@ class MostCommonManu(MostCommonPlane):
 class MostCommonModel(MostCommonPlane):
     title = "model"
     count = "c"
-    def __init__(self):
-        self.p = Plane.objects\
+    def get_p(self):
+        return Plane.objects\
                       .user('ALL')\
                       .exclude(flight=None)\
                       .exclude(model='')\
@@ -55,8 +57,8 @@ class MostCommonModel(MostCommonPlane):
 class MostCommonTail(MostCommonPlane):
     title = "tailnumber"
     count = "c"
-    def __init__(self):
-        self.p = Plane.objects\
+    def get_p(self):
+        return Plane.objects\
                       .user('ALL')\
                       .exclude(flight=None)\
                       .exclude(tailnumber='')\
@@ -68,8 +70,8 @@ class MostCommonTail(MostCommonPlane):
 class MostTraveledTail(MostCommonPlane):
     title = "tailnumber"
     count = "c"
-    def __init__(self):                      
-        self.p = Plane.objects\
+    def get_p(self):                      
+        return Plane.objects\
              .filter(hidden=False)\
              .exclude(tailnumber__in=('UNKNOWN',""))\
              .values('tailnumber')\
@@ -310,26 +312,6 @@ class Stat(object):
     def calc_users(self):
         return self.users
 
-
-
-
-    def openid(self):
-        from django_openid_auth.models import UserOpenID
-        
-        self.google = UserOpenID.objects.filter(claimed_id__contains='google').count()
-        self.g_p = self.google / float(self.users) * 100
-        
-        self.yahoo = UserOpenID.objects.filter(claimed_id__contains='yahoo').count()
-        self.y_p = self.yahoo / float(self.users) * 100
-        
-        self.my = UserOpenID.objects.filter(claimed_id__contains='myopenid').count()
-        self.m_p = self.my / float(self.users) * 100
-        
-        self.aol = UserOpenID.objects.filter(claimed_id__contains='openid.aol').count()
-        self.a_p = self.aol / float(self.users) * 100
-        
-        self.others = self.users - (self.aol + self.my + self.yahoo + self.google)
-        self.o_p = self.others / float(self.users) * 100
        
 #
 # install this crontab to get automatically updated stats

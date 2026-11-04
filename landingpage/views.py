@@ -1,14 +1,11 @@
-import base64
-import hashlib
-import hmac
-import simplejson as json
+import json
 import random
 import string
 
 from django.template.response import TemplateResponse
 from django.conf import settings
 from django.http import HttpResponseRedirect
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
@@ -23,7 +20,7 @@ def landingpage(request):
 
     stats = StatDB.objects.latest()
 
-    if request.user.is_authenticated():
+    if request.user.is_authenticated:
         url = reverse('logbook', args=[request.user.username])
         return HttpResponseRedirect(url)
 
@@ -92,32 +89,6 @@ def new_login(request):
     login(request, user)
     return HttpResponseRedirect(reverse('logbook', args=[request.user.username]))
 
-def fb_registration_callback(request):
-    """
-    This view only gets hit by the facebook callback when a user registers.
-    """
-    signed_request = request.POST['signed_request']
-    response = parse_signed_request(signed_request, settings.FACEBOOK_SECRET)
-    data = response['registration']
-    
-    u = User(
-        username=data['username'],
-        email=data['email'],
-        first_name=data['first_name'],
-        last_name=data['last_name'],
-    )
-    
-    d, m, y = data['birthday'].split('/')
-    dob = datetime.datetime(year=y, month=m, date=d)
-    
-    p = Profile(
-        user=u,
-        dob=dob,
-    )
-    
-    print(response)
-
-
 def send_reset_email(user):
     char_set = string.ascii_uppercase + string.digits
     password = ''.join(random.sample(char_set,10))
@@ -131,40 +102,15 @@ def send_reset_email(user):
 
     message = message.format(password, user.username)
 
-    email = user.email or email.get_profile().backup_email
+    email = user.email or user.get_profile().backup_email
 
     if not email:
         raise Exception('No email')
 
-    email = EmailMessage(
+    message = EmailMessage(
         title,
         message,
-        to=(user.email,),
+        to=(email,),
         from_email='info@flightlogg.in',
     )
-    email.send()
-
-
-def base64_url_decode(inp):
-    padding_factor = (4 - len(inp) % 4) % 4
-    inp += "="*padding_factor 
-    return base64.b64decode(str(inp).translate(dict(list(zip(list(map(ord, '-_')), '+/')))))
-
-def parse_signed_request(signed_request, secret):
-    l = signed_request.split('.', 2)
-    encoded_sig = l[0]
-    payload = l[1]
-
-    sig = base64_url_decode(encoded_sig)
-    data = json.loads(base64_url_decode(payload))
-
-    if data.get('algorithm').upper() != 'HMAC-SHA256':
-        log.error('Unknown algorithm')
-        return None
-    else:
-        expected_sig = hmac.new(secret, msg=payload, digestmod=hashlib.sha256).digest()
-
-    if sig != expected_sig:
-        return None
-    else:
-        return data
+    message.send()

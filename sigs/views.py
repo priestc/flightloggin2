@@ -1,4 +1,4 @@
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 from logbook.constants import FIELD_TITLES, GRAPH_FIELDS
 from share.decorator import no_share
 
@@ -66,7 +66,7 @@ def make_totals_sig(request, columns, logo, font, size=12):
                     size=size)
     
     from django.http import HttpResponse
-    response = HttpResponse(mimetype="image/png")
+    response = HttpResponse(content_type="image/png")
     sig.output().save(response, "png")
     return response
 
@@ -80,6 +80,6 @@ def make_days_since_sig(request, mode, font, size=12):
                        size=size)
     
     from django.http import HttpResponse
-    response = HttpResponse(mimetype="image/png")
+    response = HttpResponse(content_type="image/png")
     sig.output().save(response, "png")
     return response

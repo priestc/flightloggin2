@@ -6,13 +6,14 @@ from django.forms.widgets import HiddenInput
 from django.contrib.auth.models import User
 
 from django import forms
-from django.db.models import get_model
+from django.apps import apps
 
 class NonFlightForm(ModelForm):
 
     class Meta:
         widgets = {'user': forms.widgets.HiddenInput()}
-        model = get_model('records', 'NonFlight')
+        model = apps.get_model('records', 'NonFlight')
+        fields = '__all__'
         
 ##############################
 ##############################
@@ -31,5 +32,5 @@ class CustomForm(ModelForm):
     identifier = IdentField(max_length=8)
     
     class Meta:
-        model = get_model('airport', 'Location')
-        exclude = ('user' )
+        model = apps.get_model('airport', 'Location')
+        exclude = ('user',)

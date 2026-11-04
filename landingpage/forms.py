@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.models import User
 from profile.models import Profile
 from django.conf import settings
-from django.forms.extras.widgets import SelectDateWidget
+from django.forms.widgets import SelectDateWidget
 from main.utils import track
 
 w = SelectDateWidget(years=[str(x) for x in range(2012, 1912, -1)])

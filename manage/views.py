@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from annoying.decorators import render_to
+from main.shortcuts import render_to
 
 from .forms import ImportForm
 from share.decorator import no_share

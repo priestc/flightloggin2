@@ -7,13 +7,13 @@ from plane.models import Plane
 from milestones.calculations import Part61_Private, ATP
 
 class AwardedBadge(models.Model):
-    user = models.ForeignKey('auth.User')
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE)
     awarded_date = models.DateTimeField(auto_now=True)
-    awarded_flight = models.ForeignKey('logbook.Flight')
+    awarded_flight = models.ForeignKey('logbook.Flight', on_delete=models.CASCADE)
     title = models.CharField(max_length=64)
     level = models.IntegerField(default=1)
     
-    def __unicode__(self):
+    def __str__(self):
         return "%s %s(%s) - %s - %s" % (
             self.id, self.title, self.level, self.user.username, self.awarded_flight
         )

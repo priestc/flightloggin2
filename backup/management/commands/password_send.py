@@ -1,11 +1,11 @@
 import datetime
 from optparse import make_option
 
-from django.core.management.base import NoArgsCommand
+from django.core.management.base import BaseCommand
 
 from django.contrib.auth.models import User
 
-class Command(NoArgsCommand):
+class Command(BaseCommand):
     def handle(self, *a, **k):
         
         for user in User.objects.all():
