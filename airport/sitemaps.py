@@ -1,5 +1,5 @@
 from django.contrib.sitemaps import Sitemap
-from models import Location
+from .models import Location
 
 class LocationSitemap(Sitemap):
     changefreq = "weekly"

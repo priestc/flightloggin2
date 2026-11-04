@@ -197,23 +197,23 @@ class Command(NoArgsCommand):
             REGIONS.update({d['code']: d['pk']})
 
         reader = csv.reader(old, "excel")
-        titles = reader.next()
+        titles = next(reader)
         reader = csv.DictReader(old, titles)
         writer = csv.writer(new, delimiter=",")
 
         new = []
-        print "Generating... ",
+        print("Generating... ", end=' ')
         for n,line in enumerate(reader):
             new.append(clean_line(line))
-        print "Done"
+        print("Done")
 
         # sort by master ident
-        print "Sorting... ",
+        print("Sorting... ", end=' ')
         sys.stdout.flush()
         rows_sorted = sorted(new, key=lambda x: x[1])
-        print "Done"
+        print("Done")
 
-        print "Writing... ",
+        print("Writing... ", end=' ')
         sys.stdout.flush()
         ## make header
         writer.writerow(['id', 'ident', 'icao', 'iata', 'local',
@@ -221,8 +221,8 @@ class Command(NoArgsCommand):
                          'region', 'elev'])
         for row in rows_sorted:
             writer.writerow(row)
-        print "Done"
-        print "total parsing/rwriting execution time: {0}".format(datetime.datetime.now() - start)
+        print("Done")
+        print("total parsing/rwriting execution time: {0}".format(datetime.datetime.now() - start))
         
         update_airports()
         

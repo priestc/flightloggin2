@@ -2,7 +2,7 @@ from annoying.decorators import render_to
 from share.decorator import no_share
 
 from logbook.models import Flight
-from calculations import *
+from .calculations import *
 
 @no_share('other')
 @render_to('milestones.html')
@@ -27,5 +27,5 @@ def smallbar(request, val, max_val):
     Returns a small progress bar for use in the milestones app
     """
     
-    from small_progress_bar import SmallProgressBar
+    from .small_progress_bar import SmallProgressBar
     return SmallProgressBar(float(val), float(max_val)).as_png()

@@ -90,7 +90,7 @@ def expire_logbook_cache_totals(user=None):
     fragment_name = 'logbook_totals'
     variables = [user,]
     
-    args = md5_constructor(u':'.join([urlquote(var) for var in variables]))
+    args = md5_constructor(':'.join([urlquote(var) for var in variables]))
     cache_key = 'template.cache.%s.%s' % (fragment_name, args.hexdigest())
     cache.delete(cache_key)
     
@@ -105,7 +105,7 @@ def expire_logbook_cache_page(user=None, page=None):
     fragment_name = 'logbook'
     variables = [page, user]
     
-    args = md5_constructor(u':'.join([urlquote(var) for var in variables]))
+    args = md5_constructor(':'.join([urlquote(var) for var in variables]))
     cache_key = 'template.cache.%s.%s' % (fragment_name, args.hexdigest())
     cache.delete(cache_key)
     

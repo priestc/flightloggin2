@@ -8,10 +8,10 @@ from django.forms.widgets import TextInput, HiddenInput, Select, flatatt
 from django.forms.util import ValidationError
 from django.db.models import Max
 
-from models import *
+from .models import *
 from logbook.utils import from_minutes
 from plane.models import Plane
-from fuel_burn import FuelBurn
+from .fuel_burn import FuelBurn
 
 #####################################
 
@@ -129,7 +129,7 @@ class PlaneSelectBox(Select):
         if value is None:
             value = ''
         final_attrs = self.build_attrs(attrs, name=name)
-        output = [u'<select%s>' % flatatt(final_attrs)]
+        output = ['<select%s>' % flatatt(final_attrs)]
         options = self.render_options(choices, [value])
         if options:
             output.append(options)
@@ -138,7 +138,7 @@ class PlaneSelectBox(Select):
         output.append('<option value="{0}">UNKNOWN</option>'.format(pk))
         output.append('</select>')
         
-        return mark_safe(u'\n'.join(output))
+        return mark_safe('\n'.join(output))
 
 
 class PlaneField(ModelChoiceField):
@@ -221,7 +221,7 @@ class PopupFlightForm(ModelForm):
     
     def __init__(self, *args, **kwargs):
         
-        if kwargs.has_key('user'):
+        if 'user' in kwargs:
             self.user = kwargs.pop('user')
         else:
             from share.middleware import share

@@ -1,6 +1,6 @@
 from django import forms
 
-from constants import FILTER_FIELDS, FIELD_ABBV
+from .constants import FILTER_FIELDS, FIELD_ABBV
     
 def render_table(self):  #will be attached to the class in the function
     from main.table import html_table
@@ -33,7 +33,7 @@ def make_filter_kwargs(self, qs):
         
         return not (is_op or is_none or is_blank)
     
-    fields = filter(valid_filter, self.cleaned_data.iteritems())
+    fields = list(filter(valid_filter, iter(self.cleaned_data.items())))
                     
     for field,val in fields:
         

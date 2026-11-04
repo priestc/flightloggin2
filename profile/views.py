@@ -1,7 +1,7 @@
 import re
 
-from forms import ProfileForm, ColumnsForm, AutoForm, UserForm, ChangePasswordForm
-from models import *
+from .forms import ProfileForm, ColumnsForm, AutoForm, UserForm, ChangePasswordForm
+from .models import *
 
 from django.contrib.auth.decorators import login_required
 from share.decorator import no_share

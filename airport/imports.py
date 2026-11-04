@@ -59,7 +59,7 @@ def airports():   #import airport
     path = os.path.join(PROJECT_ROOT, 'airport', 'csv', 'airports_new.csv')
     f = open(path, 'rb')
     reader = csv.reader(f, "excel")
-    titles = reader.next()
+    titles = next(reader)
     reader = csv.DictReader(f, titles)
 
     # a list of idents that have changed, and therefore get HistoricalIdents
@@ -101,26 +101,26 @@ def airports():   #import airport
             l = Location(id=idd)
         
         if created:
-            print "new airport:", ident
+            print("new airport:", ident)
         
         elif idd in BANNED:
-            print "BANNED: %s" % ident
+            print("BANNED: %s" % ident)
             
         else:
             if not l.identifier == ident:
                 a =  [colored(l.identifier, 'red'), colored(ident, 'green')]
-                print u"changed ident!: {0} -> {1}".format(*a)
+                print("changed ident!: {0} -> {1}".format(*a))
                 hists.append(make_historical_ident(l, ident))
                 redo_after_save = True
             
             elif not l.name == name:
                 a = [ident, colored(l.name, 'red'), colored(name, 'green')]
-                print u"changed name!:  {0} {1} -> {2}".format(*a)
+                print("changed name!:  {0} {1} -> {2}".format(*a))
                 redo_after_save = True
             
             elif not l.municipality == city:
                 a = [ident, colored(l.municipality, 'red'), colored(city, 'green')]
-                print u"changed city!:  {0} {1} -> {2}".format(*a)
+                print("changed city!:  {0} {1} -> {2}".format(*a))
                 redo_after_save = True
         
         l.municipality = city
@@ -146,15 +146,15 @@ def airports():   #import airport
                 Flight.render_airport(ident)
                 
             
-        except Exception, e:
-            print ident, e
+        except Exception as e:
+            print(ident, e)
             
         if (count % 1000) == 0:
             #update user on status
-            print colored("\n{0}\n".format(count), 'cyan')
+            print(colored("\n{0}\n".format(count), 'cyan'))
 
-    print "airports: {0}".format(count)
-    print "hists:    {0}".format("\n".join([str(h) for h in hists if h]))
+    print("airports: {0}".format(count))
+    print("hists:    {0}".format("\n".join([str(h) for h in hists if h])))
     
 def make_historical_ident(l, new_ident):
     """
@@ -163,11 +163,11 @@ def make_historical_ident(l, new_ident):
     """
     
     used = RouteBase.objects.filter(location=l)[:1].count()
-    print "used: " + str(used)
+    print("used: " + str(used))
 
     if used > 0:
         msg = "Creating HistoricalIdent {0} -> {1}".format(l.identifier, new_ident)
-        print colored(msg, 'yellow', attrs=['bold'])
+        print(colored(msg, 'yellow', attrs=['bold']))
         today = datetime.date.today()
         hi = HistoricalIdent(end=today, identifier=l.identifier, current_location=l)
         hi.save()
@@ -188,7 +188,7 @@ def navaids():
     f = open(path, 'rb')
     
     reader = csv.reader(f, "excel")
-    titles = reader.next()
+    titles = next(reader)
     reader = csv.DictReader(f, titles)
     
     nav_types = {   '': 0,
@@ -227,17 +227,17 @@ def navaids():
         l.user = ALL_USER
         
         if not skip_find_region:
-            print "redoing region:", ident
+            print("redoing region:", ident)
             
         if c:
-            print "new navaid:", ident
+            print("new navaid:", ident)
         
         try:
             l.save(skip_find_region=skip_find_region)
-        except Exception, e:
-            print "error:", ident, e
+        except Exception as e:
+            print("error:", ident, e)
             
-    print "navaids: {0}".format(count)
+    print("navaids: {0}".format(count))
 
 ###############################################################################
 
@@ -251,7 +251,7 @@ def regions():   #import region
     f = open(path, 'rb')
     
     reader = csv.reader(f, "excel")
-    titles = reader.next()
+    titles = next(reader)
     reader = csv.DictReader(f, titles)
 
     for count, line in enumerate(reader):
@@ -264,7 +264,7 @@ def regions():   #import region
         
         if name != r.name:
             a =  [colored(r.name, 'red'), colored(name, 'green')]
-            print u"Changed region name!: {0} -> {1}".format(*a)
+            print("Changed region name!: {0} -> {1}".format(*a))
         
         r.name = name
         r.country = country
@@ -272,9 +272,9 @@ def regions():   #import region
         r.save()
          
         if c:
-            print "new region: " + code
+            print("new region: " + code)
 
-    print "Regions: {0}".format(count)
+    print("Regions: {0}".format(count))
 
 ###############################################################################
 
@@ -287,7 +287,7 @@ def countries():   #import country
     f = open(path, 'rb')
     
     reader = csv.reader(f, "excel")
-    titles = reader.next()
+    titles = next(reader)
     reader = csv.DictReader(f, titles)
 
 
@@ -301,16 +301,16 @@ def countries():   #import country
         
         if name != obj.name:
             a =  [colored(obj.name, 'red'), colored(name, 'green')]
-            print u"Changed country name!: {0} -> {1}".format(*a)
+            print("Changed country name!: {0} -> {1}".format(*a))
         
         obj.continent = continent
         obj.name = name
         obj.save()
         
         if c:
-            print "error: " + code
+            print("error: " + code)
 
-    print "Countries: {0}".format(count)
+    print("Countries: {0}".format(count))
 
 
 if __name__ == "__main__":
@@ -321,5 +321,5 @@ if __name__ == "__main__":
     airports()
     #navaids()
     
-    print "total time: {0}".format(datetime.datetime.now() - start)
+    print("total time: {0}".format(datetime.datetime.now() - start))
 

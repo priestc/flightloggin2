@@ -1,7 +1,7 @@
 import re
 
 from airport.models import Location, HistoricalIdent
-from models import RouteBase, Route
+from .models import RouteBase, Route
 
 class MakeRoute(object):
     """

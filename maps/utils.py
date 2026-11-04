@@ -47,7 +47,7 @@ class RouteFolder(BaseFolder):
                 RenderedRoute(name=route['simple_rendered'],
                               kml=route['kml_rendered'],)
             )
-    def next(self):
+    def __next__(self):
         try:
             ret = self.rendered_routes[self.index]
         except IndexError:
@@ -96,7 +96,7 @@ class AirportFolder(BaseFolder):
                 ra=RenderedAirport(destination=airport)
                 self.rendered_airports.append(ra)
 
-    def next(self):
+    def __next__(self):
         try:
             ret = self.rendered_airports[self.index]
         except IndexError:
@@ -111,7 +111,7 @@ def folders_to_kmz_response(folders, title=None,
                             add_icon=False, compression=True):
     
     import zipfile
-    import cStringIO
+    import io
     
     kml = get_template('base.kml').render(
         Context({"folders": folders})         
@@ -124,7 +124,7 @@ def folders_to_kmz_response(folders, title=None,
     
     #################################
      
-    sio = cStringIO.StringIO()
+    sio = io.StringIO()
     
     z = zipfile.ZipFile(sio, 'w', compression=zipfile.ZIP_DEFLATED)
     z.writestr("doc.kml", kml)
@@ -243,7 +243,7 @@ def qs_to_time_kmz(qs, **kwargs):
 
     kwargs['add_icon'] = False
     
-    if 'points' in kwargs.keys():
+    if 'points' in list(kwargs.keys()):
         k=kwargs.pop('points')
         title = k[0]
         points = k[1]

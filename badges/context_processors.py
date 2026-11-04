@@ -1,4 +1,4 @@
-from models import AwardedBadge
+from .models import AwardedBadge
 from django.db.models import Sum
 
 def badge_count(request):

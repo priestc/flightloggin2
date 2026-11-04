@@ -10,9 +10,9 @@ import tagging
 from tagging.models import Tag
 
 from main.mixins import GoonMixin
-from constants import *
+from .constants import *
 
-from utils import PlaneQuerySet
+from .utils import PlaneQuerySet
 from main.enhanced_model import QuerySetManager, EnhancedModel
 
 class Plane(EnhancedModel):
@@ -72,8 +72,8 @@ class Plane(EnhancedModel):
         type/tail/whatever. Takes one kwarg; model='blah', type='blah'
         """
         
-        field = kwarg.keys()[0]
-        val = kwarg.values()[0]
+        field = list(kwarg.keys())[0]
+        val = list(kwarg.values())[0]
         
         kwarg = {"user__flight__plane__%s__iexact" % field: val,
                  "user__flight__plane__hidden": False}
@@ -96,7 +96,7 @@ class Plane(EnhancedModel):
         else:
             disp = ""
             
-        return u"%s%s" % (self.tailnumber, disp)
+        return "%s%s" % (self.tailnumber, disp)
     
     def clean(self):
         """
@@ -123,7 +123,7 @@ class Plane(EnhancedModel):
             not self.model and
             not self.cat_class) and self.type:
                 
-            from auto_fill import autofill
+            from .auto_fill import autofill
             d = autofill(self.type)
             
             if d.get('manufacturer', False):

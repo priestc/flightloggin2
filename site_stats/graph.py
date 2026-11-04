@@ -1,8 +1,8 @@
 from collections import deque
 
 from graphs.linegraph import ProgressGraph, Plot
-from models import StatDB
-from constants import STATS_TITLES
+from .models import StatDB
+from .constants import STATS_TITLES
 from django.db.models import Max
 
 class StatsGraph(ProgressGraph):

@@ -107,7 +107,7 @@ class ShareMiddleware(object):
             try:
                 share = Share(request, kwargs.pop('username'))
                 shared, display_user = share.determine()
-            except PermissionDenied, message:
+            except PermissionDenied as message:
                 view = lambda x: HttpResponseForbidden(x)
                 return view(message)
             

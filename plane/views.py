@@ -14,8 +14,8 @@ from logbook.models import Flight
 from airport.models import Location
 from route.models import Route
 
-from models import Plane
-from forms import PopupPlaneForm
+from .models import Plane
+from .forms import PopupPlaneForm
 
 @render_to('planes.html')
 def planes(request):
@@ -63,7 +63,7 @@ def planes(request):
 @login_required()
 @render_to('mass_planes.html')
 def mass_planes(request, page=0):
-    from forms import PlaneFormset
+    from .forms import PlaneFormset
     
     qs = Plane.objects.filter(user=request.display_user)
         

@@ -56,7 +56,7 @@ def sigs(request):
 
 @no_share('other')
 def make_totals_sig(request, columns, logo, font, size=12):
-    from classes import TotalsSig
+    from .classes import TotalsSig
     columns = columns.split('-')
     
     sig = TotalsSig(request.display_user,
@@ -72,7 +72,7 @@ def make_totals_sig(request, columns, logo, font, size=12):
 
 @no_share('other')
 def make_days_since_sig(request, mode, font, size=12):
-    from classes import DaysSinceSig
+    from .classes import DaysSinceSig
     
     sig = DaysSinceSig(request.display_user,
                        mode=mode,

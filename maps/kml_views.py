@@ -4,7 +4,7 @@ from logbook.models import Flight
 from route.models import RouteBase, Route
 from share.decorator import no_share
 
-from utils import *
+from .utils import *
 from airport.models import Location
 
 @cache_page(60 * 60 * 900)

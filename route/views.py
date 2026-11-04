@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from models import Route
+from .models import Route
 from annoying.decorators import render_to
 
 @render_to('route_profile.html')
@@ -7,7 +7,7 @@ def route_profile(request, r):
     from django.contrib.auth.models import User
     from airport.models import Location
     from logbook.models import Flight
-    from models import RouteBase
+    from .models import RouteBase
     from plane.models import Plane
     from django.db.models import Sum
    

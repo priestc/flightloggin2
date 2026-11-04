@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.db.models import Sum
-from constants import AGG_FIELDS, EXTRA_AGG, DB_FIELDS
+from .constants import AGG_FIELDS, EXTRA_AGG, DB_FIELDS
 
 from main.enhanced_model import EnhancedQuerySet
 from logbook.utils import proper_format
@@ -279,9 +279,9 @@ class FlightQuerySet(EnhancedQuerySet):
             return 0
         
         if cn == 'line_dist':
-            return self.aggregate(Sum('route__total_line_all')).values()[0] or 0
+            return list(self.aggregate(Sum('route__total_line_all')).values())[0] or 0
        
-        return self.aggregate(Sum(cn)).values()[0] or 0
+        return list(self.aggregate(Sum(cn)).values())[0] or 0
     
     def agg(self, cn, format='decimal', float=False):
         """

@@ -3,11 +3,11 @@ from annoying.decorators import render_to
 
 from main.utils import json_view
 from main.utils import ajax_timestamp_to_datetime as atd
-from models import Duty, Block
+from .models import Duty, Block
 
 @render_to('realtime.html')
 def realtime(request):
-    from forms import DutyForm
+    from .forms import DutyForm
     
     
     # get the current server time to seed the javascript timer
@@ -20,7 +20,7 @@ def realtime(request):
         if form.is_valid():
             form.save()
         
-        print request.POST.get('submit')
+        print(request.POST.get('submit'))
         
         if request.POST.get('submit') == "Go On Duty":
             on_duty = True

@@ -1,5 +1,5 @@
 from share.decorator import no_share
-from pdf import PDF
+from .pdf import PDF
 
 @no_share('logbook')
 def pdf(request):

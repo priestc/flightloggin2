@@ -14,10 +14,10 @@ class PHPBackup(object):
         self.uid = self._get_uid(self.url)
     
     def get_file(self):
-        import urllib2
+        import urllib.request, urllib.error, urllib.parse
         self.validate()
         url = "http://old.flightlogg.in/backup.php?sec=%s" % self.uid
-        f = urllib2.urlopen(url)
+        f = urllib.request.urlopen(url)
         return f
         
     def _verify_pair(self, token, uid):

@@ -12,10 +12,10 @@ from route.models import Route
 from profile.models import Profile, AutoButton
 from plane.models import Plane
 
-from models import Flight, Columns
-from constants import *
-import forms
-from utils import proper_plane_widget, logbook_url
+from .models import Flight, Columns
+from .constants import *
+from . import forms
+from .utils import proper_plane_widget, logbook_url
 
 ###############################################################################
 
@@ -143,7 +143,7 @@ def logbook(request, page=0, form=None, fail=None):
     
     ################## custom filter form ########################
     
-    from custom_filter import make_filter_form
+    from .custom_filter import make_filter_form
     ## filter form is created dynamically because each user has different planes
     ## so those dropdowns will be different
     FilterForm = make_filter_form(request.display_user)
@@ -229,8 +229,8 @@ def mass_entry(request):
                 post.update({"form-%s-user" % pk: str(request.user.pk)})
             else:
                 # blank the user and plane fields
-                post.update({"form-%s-user" % pk: u'',
-                             "form-%s-plane" % pk: u''})
+                post.update({"form-%s-user" % pk: '',
+                             "form-%s-plane" % pk: ''})
             
         formset = NewFlightFormset(
             post,

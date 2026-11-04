@@ -34,7 +34,7 @@ class Command(NoArgsCommand):
         f = open(path, 'rb')
 
         reader = csv.reader(f, "excel")
-        titles = reader.next()
+        titles = next(reader)
         reader = csv.DictReader(f, titles)
 
         for count, line in enumerate(reader):
@@ -47,7 +47,7 @@ class Command(NoArgsCommand):
 
             if name != r.name:
                 a =  [colored(r.name, 'red'), colored(name, 'green')]
-                print u"Changed region name!: {0} -> {1}".format(*a)
+                print("Changed region name!: {0} -> {1}".format(*a))
 
             r.name = name
             r.country = country
@@ -55,6 +55,6 @@ class Command(NoArgsCommand):
             r.save()
 
             if c:
-                print "new region: " + code
+                print("new region: " + code)
 
-        print "Regions: {0}".format(count)
+        print("Regions: {0}".format(count))

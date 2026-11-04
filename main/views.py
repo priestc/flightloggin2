@@ -3,7 +3,7 @@ from django.views.decorators.cache import never_cache
 from django.core.urlresolvers import reverse
 
 from annoying.decorators import render_to
-from models import NewsItem, HelpItem
+from .models import NewsItem, HelpItem
 
 @render_to("news.html")
 def news(request):

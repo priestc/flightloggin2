@@ -1,5 +1,5 @@
 import csv
-import cStringIO
+import io
 import zipfile
 import datetime
 
@@ -26,7 +26,7 @@ class Backup(object):
     def output_csv(self):
         """returns a StringIO representing a csv backup file for the user"""
 
-        csv_sio = cStringIO.StringIO()
+        csv_sio = io.StringIO()
         writer = csv.writer(csv_sio, delimiter="\t")
         
         ##########################
@@ -46,7 +46,7 @@ class Backup(object):
                     except:
                         s = flight.column(field).encode("utf-8", "ignore")
                     tmp.append(s)
-                except Exception, e:
+                except Exception as e:
                     tmp.append("error (%s): %s" % (e, flight.id))
                 
             writer.writerow(tmp)
@@ -90,7 +90,7 @@ class Backup(object):
         
         DATE = datetime.date.today()
             
-        zip_sio = cStringIO.StringIO()
+        zip_sio = io.StringIO()
         z = zipfile.ZipFile(zip_sio,'w', compression=zipfile.ZIP_DEFLATED)
         z.writestr("logbook-backup-%s.tsv" % DATE, self.csv.getvalue())
 

@@ -65,7 +65,7 @@ class TotalsSig(BaseSig):
         
         # the total width in pixels of the numerical section
         self.d_width = max(self.font.getsize(" %.1f " % (num or 0))[0]
-                            for num in self.data.values())
+                            for num in list(self.data.values()))
         
         width_padding = 0
         
@@ -96,7 +96,7 @@ class TotalsSig(BaseSig):
         # looping this way ensures all sigs are rendered in the same order
         # also it removes duplicates
         for key in GRAPH_FIELDS:
-            if key in self.data.keys():
+            if key in list(self.data.keys()):
                 disp = FIELD_TITLES[key]
                 down_from_top = (i*self.line_height) + self.top_margin
                 this_width = self.font.getsize("%s: " % disp)[0]

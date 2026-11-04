@@ -5,10 +5,10 @@ from annoying.decorators import render_to
 
 from route.models import Route
 from share.decorator import secret_key
-from models import Stat
+from .models import Stat
 
-from utils import *
-from constants import STATS_TITLES
+from .utils import *
+from .constants import STATS_TITLES
 
 @render_to('site_stats.html')
 def site_stats(request):
@@ -16,9 +16,9 @@ def site_stats(request):
     ss = Stat()
     ss.openid()
     
-    from constants import STATS_TITLES as t
+    from .constants import STATS_TITLES as t
     
-    from models import StatDB
+    from .models import StatDB
     cs = StatDB.objects.latest()
     
     tails = cs.most_common_tail.split("\n")
@@ -52,7 +52,7 @@ def save_to_db(request):
 
 @cache_page(60 * 60 * 3)
 def stats_graph(request, item, ext):
-    from graph import StatsGraph, SiteStatsPlot
+    from .graph import StatsGraph, SiteStatsPlot
     
     plots = False
     rt = None

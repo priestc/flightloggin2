@@ -4,7 +4,7 @@ from django.db.models import Model, Manager
 from django.contrib.gis.db.models.query import GeoQuerySet
 from django.db.models.query import QuerySet
 
-from mixins import UserMixin, GoonMixin
+from .mixins import UserMixin, GoonMixin
 
 
 class ManagerMixin(object):

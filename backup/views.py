@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, Http404
 from annoying.decorators import render_to
 
-from classes import Backup, EmailBackup
+from .classes import Backup, EmailBackup
 
 @no_share('logbook')  
 def backup(request):

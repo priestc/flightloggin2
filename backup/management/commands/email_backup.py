@@ -73,23 +73,23 @@ class Command(NoArgsCommand):
             users = User.objects.filter(profile__backup_freq=4,
                                         userstoday__date=today)
         
-        print "** %s ** - %s" % (schedule.upper(), datetime.datetime.now())
-        print "%s emails to send" % users.count()
-        print "%s total users in this interval\n" % \
-                User.objects.filter(userstoday__in=records).distinct().count()
+        print("** %s ** - %s" % (schedule.upper(), datetime.datetime.now()))
+        print("%s emails to send" % users.count())
+        print("%s total users in this interval\n" % \
+                User.objects.filter(userstoday__in=records).distinct().count())
         
         start = datetime.datetime.now()
         for user in users:
             try:
                 em = EmailBackup(user, auto=True)
-            except Exception, e:
+            except Exception as e:
                 ## do not raise exception of a single user's email can't be made,
                 ## instead print the error message to the log
-                print "ERROR: %s - %s" % (self.user, e)
+                print("ERROR: %s - %s" % (self.user, e))
             
             else:
                 result = em.send()
-                print "%s [%s]" % (user.username, result)
+                print("%s [%s]" % (user.username, result))
         
-        print "\n=====\ntotal processing time: %s" % \
-                                (datetime.datetime.now() - start)
+        print("\n=====\ntotal processing time: %s" % \
+                                (datetime.datetime.now() - start))

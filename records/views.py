@@ -1,7 +1,7 @@
 from annoying.decorators import render_to
 from airport.models import Location
-from models import Records, NonFlight
-from forms import *
+from .models import Records, NonFlight
+from .forms import *
 from share.decorator import no_share
 from backup.models import edit_logbook
 

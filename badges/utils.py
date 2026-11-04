@@ -1,6 +1,6 @@
 from logbook.models import Flight
 from django.contrib.auth.models import User
-from models import get_badges_classes
+from .models import get_badges_classes
 import time
 
 from collections import defaultdict
@@ -33,11 +33,11 @@ def new_badge(badge_classes=None, users=None):
                 badge.grant_if_eligible()
                 time_for_badge = time.time() - badge_start
                 
-                print "%s - %.2f%% -- %.3f" % (
+                print("%s - %.2f%% -- %.3f" % (
                     user.username,
                     (float(total_flights_processed) / overall_total_flights) * 100,
                     time.time() - badge_start
-                )
+                ))
 
             total_flights_processed += 1
 
@@ -54,8 +54,8 @@ def new_badge2(badges=None, users=None, **kwargs):
         badges = get_badges_classes()
     
     for user in users:
-        print '---- %s ----' % user.username
+        print('---- %s ----' % user.username)
         for Badge in badges:
             t0 = time.time()
             Badge(user=user).add()
-            print "%s - %.3f s" % (Badge.__name__, time.time() - t0)
+            print("%s - %.3f s" % (Badge.__name__, time.time() - t0))

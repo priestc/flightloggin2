@@ -7,7 +7,7 @@ from plane.models import Plane
 from logbook.models import Flight
 from records.models import NonFlight
 
-from currency import Currency
+from .currency import Currency
 
 class FAA_Landing(Currency):
     
@@ -259,7 +259,7 @@ class FAA_Instrument(Currency):
     }
     
     def __init__(self, *args, **kwargs):
-        if 'fake_class' not in kwargs.keys():
+        if 'fake_class' not in list(kwargs.keys()):
             raise RuntimeError('Instrument Currency class must be initialized with a fake class')
         
         self.fake_class = kwargs.pop('fake_class')
@@ -421,7 +421,7 @@ class FAA_Medical(Currency):
             ## try to get the user's DOB from their profile, if no profile
             # is made, assume they are over 40
             dob = Profile.get_for_user(self.user).dob
-        except AttributeError, Profile.DoesNotExist:
+        except (AttributeError, Profile.DoesNotExist):
             dob = datetime.date(1915,7,21)
         
         # find if they are over 40 based on their DOB

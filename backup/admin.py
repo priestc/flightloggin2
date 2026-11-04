@@ -1,5 +1,5 @@
 from django.contrib import admin
-from models import UsersToday
+from .models import UsersToday
 
 class UsersTodayAdmin(admin.ModelAdmin):
     list_display = ('date', 'users_count', 'usernames', 'email_usernames')

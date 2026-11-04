@@ -182,9 +182,9 @@ AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
 )
 
-from settings_app import *
-from settings_local import *
-from settings_email import *
+from .settings_app import *
+from .settings_local import *
+from .settings_email import *
 
 INSTALLED_APPS = INSTALLED_APPS + DEV_APPS
 

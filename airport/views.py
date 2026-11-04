@@ -6,7 +6,7 @@ from django.contrib.gis.geos import GEOSGeometry
 
 from share.decorator import secret_key
 from annoying.decorators import render_to
-from models import Location, HistoricalIdent
+from .models import Location, HistoricalIdent
 
 from main.utils import track
 
@@ -55,7 +55,7 @@ def airport_profile(request, navaid, ident):
     kwargs ={'ident': loc.identifier, 'type': ty}
     
     kml_url = reverse("routes_for_location-kml", kwargs=kwargs)
-    print kml_url
+    print(kml_url)
     
     return locals()
     

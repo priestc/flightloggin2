@@ -11,7 +11,7 @@ class Command(NoArgsCommand):
         for user in User.objects.all():
             try:
                 p = user.get_profile()
-                print p.user.password, user.email
+                print(p.user.password, user.email)
             except:
                 pass
             

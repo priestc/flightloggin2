@@ -1,6 +1,6 @@
-from constants import CSV_FIELDS
+from .constants import CSV_FIELDS
 from plane.models import Plane
-from constants import NON_FLIGHT_TRANSLATE_NUM
+from .constants import NON_FLIGHT_TRANSLATE_NUM
 
 class PrepareLine(object):
     """
@@ -100,7 +100,7 @@ class Fixer(object):
         
         mapper = getattr(self, "mapper", False)
         
-        if mapper and real_column in mapper.keys():
+        if mapper and real_column in list(mapper.keys()):
             return self.line.get(self.mapper[real_column], "")
         else:
             return self.line.get(real_column, "")

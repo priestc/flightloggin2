@@ -64,10 +64,10 @@ class BaseImport(object):
         try:
             reader = csv.reader(self.file, dialect)
         except TypeError:
-            raise RuntimeError, "Not a valid CSV file"
+            raise RuntimeError("Not a valid CSV file")
         
         try:
-            titles = reader.next()
+            titles = next(reader)
         except:
             raise self.InvalidCSVError
         
@@ -81,7 +81,7 @@ class BaseImport(object):
         line to the proper function.
         """
 
-        from prepare_line import PrepareLine
+        from .prepare_line import PrepareLine
         
         self.get_dict_reader()
         
@@ -114,13 +114,13 @@ class BaseImport(object):
         which can be processed.
         """
         
-        from constants import COLUMN_NAMES
+        from .constants import COLUMN_NAMES
         new = []
         for title in original:
             # replace /n and /r because of logbook pro
             title = title.upper().strip().replace("\"", '').replace(".", "").\
                     replace("\r\n", " ")
-            if title in COLUMN_NAMES.keys():
+            if title in list(COLUMN_NAMES.keys()):
                 new.append(COLUMN_NAMES[title])
             else:
                 new.append(title)
@@ -129,7 +129,7 @@ class BaseImport(object):
     
     def make_headers(self):
         from logbook.constants import FIELD_ABBV
-        from constants import PREVIEW_FIELDS
+        from .constants import PREVIEW_FIELDS
         
         fh = ["<td>%s</td>" % FIELD_ABBV[f] for f in PREVIEW_FIELDS]
         self.flight_header = "<tr class=\"header\">" + "".join(fh) + "</tr>"
@@ -153,7 +153,7 @@ class PreviewImport(BaseImport):
 
     def handle_flight(self, line, submit=None):
         out = ["<tr>"]
-        from constants import PREVIEW_FIELDS
+        from .constants import PREVIEW_FIELDS
         for field in PREVIEW_FIELDS:
             out.append("<td class='%s'>%s</td>" % (field, line[field]))
             
@@ -196,7 +196,7 @@ class PreviewImport(BaseImport):
 class DatabaseImport(PreviewImport):
                  
     def handle_flight(self, line):
-        from forms import ImportFlightForm
+        from .forms import ImportFlightForm
         
         if not line.get("tailnumber") == "":
             kwargs = {"tailnumber": line.get("tailnumber"), "user": self.user}
@@ -284,7 +284,7 @@ class DatabaseImport(PreviewImport):
         try:
             p.save()
             message = "good"
-        except Exception, msg:
+        except Exception as msg:
             message = msg
             
         return status_decorator(

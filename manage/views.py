@@ -1,13 +1,13 @@
 from django.contrib.auth.decorators import login_required
 from annoying.decorators import render_to
 
-from forms import ImportForm
+from .forms import ImportForm
 from share.decorator import no_share
 
-from import_class import PreviewImport, DatabaseImport, BaseImport
-from handle_uploads import save_php, save_upload, get_last
+from .import_class import PreviewImport, DatabaseImport, BaseImport
+from .handle_uploads import save_php, save_upload, get_last
 
-from backupfromphp import PHPBackup, InvalidToken, InvalidURL
+from .backupfromphp import PHPBackup, InvalidToken, InvalidURL
 
 @render_to('export.html')
 def export(request):

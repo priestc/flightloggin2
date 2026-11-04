@@ -8,10 +8,10 @@ from django.contrib.auth.models import User
 from django.db.models import Count
 from django.http import Http404
 
-from constants import LOCATION_TYPE, LOCATION_CLASS
+from .constants import LOCATION_TYPE, LOCATION_CLASS
 
 from main.enhanced_model import GeoQuerySetManager, EnhancedModel
-from queryset_manager import * 
+from .queryset_manager import * 
 
 class WikiMixins(object):
     def region_category(self):
@@ -26,7 +26,7 @@ class WikiMixins(object):
                 self.iata_identifier
     
     def wiki_coord(self):
-        return u"{0}° {1}°".format(self.location.y, self.location.x).encode('utf-8')
+        return "{0}° {1}°".format(self.location.y, self.location.x).encode('utf-8')
     
     def historical(self):
         out = []
@@ -69,7 +69,7 @@ class Location(EnhancedModel, WikiMixins):
     ## -----------------------------------------------------------------------
     
     def __unicode__(self):
-        return u"%s" % self.identifier
+        return "%s" % self.identifier
     
     @classmethod
     def get_profiles(self, val, field):
@@ -113,7 +113,7 @@ class Location(EnhancedModel, WikiMixins):
         from itertools import repeat
 
         # a function that always returns a constant
-        l = lambda value: repeat(value).next
+        l = lambda value: repeat(value).__next__
 
         icons = defaultdict(l('#white'), {
                     0: "#white",     #unknown
@@ -188,7 +188,7 @@ class Location(EnhancedModel, WikiMixins):
         or state the custom location falls into"""
         
         skip_find_region = False
-        if 'skip_find_region' in kwargs.keys():
+        if 'skip_find_region' in list(kwargs.keys()):
             skip_find_region = kwargs.pop('skip_find_region')
         
         ## just save if it's an airport
@@ -213,7 +213,7 @@ class Location(EnhancedModel, WikiMixins):
                 )
                 
                 if not state:
-                    print "NO STATE: %s" % self.identifier
+                    print("NO STATE: %s" % self.identifier)
                     
                 if state:   
                     region = state.upper()

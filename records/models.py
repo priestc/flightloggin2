@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from constants import *
+from .constants import *
 from main.mixins import GoonMixin
 from main.queryset_manager import QuerySetManager
 from share.middleware import share
@@ -40,7 +40,7 @@ class NonFlight(models.Model, GoonMixin):
     non_flying = models.IntegerField(choices=NON_FLYING_CHOICES, default=0, blank=False)
 
     ## add custom filters to custom manager
-    from queryset_manager import NonFlightQuerySet as QuerySet
+    from .queryset_manager import NonFlightQuerySet as QuerySet
     
     objects =  QuerySetManager()        ## add custom filterset manager
 
@@ -48,4 +48,4 @@ class NonFlight(models.Model, GoonMixin):
         get_latest_by = 'date'
     
     def __unicode__(self):
-        return u"%s -- %s" % (self.date, self.get_non_flying_display())
+        return "%s -- %s" % (self.date, self.get_non_flying_display())

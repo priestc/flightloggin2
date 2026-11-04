@@ -3,7 +3,7 @@ import re
 from django.forms import ModelChoiceField, ModelForm, CharField
 from django import forms
 
-from models import *
+from .models import *
 from logbook.fuel_burn import FuelBurn
 from tagging.forms import TagField
 

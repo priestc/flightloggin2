@@ -181,8 +181,8 @@ class Route(EnhancedModel):
                         
         for r in qs.iterator():
             r.hard_render(user=user, flight_id=r.fid)
-            print r.fancy_rendered
-            print "////////////////////////////////////"
+            print(r.fancy_rendered)
+            print("////////////////////////////////////")
             #r.save()
             
         return qs.count()
@@ -193,7 +193,7 @@ class Route(EnhancedModel):
         Create a route object from a raw string
         """
         
-        from make_route import MakeRoute
+        from .make_route import MakeRoute
         
         if not user:
             # for legacy only
@@ -263,7 +263,7 @@ class Route(EnhancedModel):
         mp = a.collect()
         
         dist = []
-        from utils import coord_dist
+        from .utils import coord_dist
         for i,point1 in enumerate(mp):
             for j,point2 in enumerate(mp):
                 dist.append(coord_dist(point1, point2))
@@ -296,7 +296,7 @@ class Route(EnhancedModel):
         start = a[0].location
         
         dist = []
-        from utils import coord_dist
+        from .utils import coord_dist
         for i,po in enumerate(mp):
             dist.append(coord_dist(po, start))
          
@@ -318,7 +318,7 @@ class Route(EnhancedModel):
                         for rb in rbs if rb.location and rb.location.location]
         
         dist = []
-        from utils import coord_dist
+        from .utils import coord_dist
         for i,po in enumerate(points):
             try:
                 next = points[1+i]
@@ -401,7 +401,7 @@ class Route(EnhancedModel):
         updated and new identifiers are present.
         """
         
-        from make_route import MakeRoute
+        from .make_route import MakeRoute
         from logbook.models import Flight
         from django.contrib.auth.models import User
         

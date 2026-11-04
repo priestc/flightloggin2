@@ -1,5 +1,5 @@
 from django.contrib import admin
-from models import Block, Duty
+from .models import Block, Duty
 
 class BlockInline(admin.TabularInline):
     model = Block

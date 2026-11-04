@@ -1,5 +1,5 @@
 from django.test import TestCase
-from models import Plane
+from .models import Plane
 
 class SimpleTest(TestCase):
     def test_plane_profile_urls(self):
@@ -28,13 +28,13 @@ class SimpleTest(TestCase):
         p9.save()
         p10.save()
         
-        self.failUnlessEqual("%s" % p1, "N1234 (C-172)")
-        self.failUnlessEqual("%s" % p2, "N1234 (C172)")
-        self.failUnlessEqual("%s" % p3, "N1234 (C172)")
-        self.failUnlessEqual("%s" % p4, "N1234 (C72)")
-        self.failUnlessEqual("%s" % p5, "N1234. (C172)")
-        self.failUnlessEqual("%s" % p6, "N1234-2 (C17)")
-        self.failUnlessEqual("%s" % p7, "N1234(1) (C172)")
-        self.failUnlessEqual("%s" % p8, "N1234[1] (c-172)")
-        self.failUnlessEqual("%s" % p9, "N1234{1} (C-172)")
-        self.failUnlessEqual("%s" % p10, "")
+        self.assertEqual("%s" % p1, "N1234 (C-172)")
+        self.assertEqual("%s" % p2, "N1234 (C172)")
+        self.assertEqual("%s" % p3, "N1234 (C172)")
+        self.assertEqual("%s" % p4, "N1234 (C72)")
+        self.assertEqual("%s" % p5, "N1234. (C172)")
+        self.assertEqual("%s" % p6, "N1234-2 (C17)")
+        self.assertEqual("%s" % p7, "N1234(1) (C172)")
+        self.assertEqual("%s" % p8, "N1234[1] (c-172)")
+        self.assertEqual("%s" % p9, "N1234{1} (C-172)")
+        self.assertEqual("%s" % p10, "")

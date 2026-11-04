@@ -1,5 +1,5 @@
 from django.views.decorators.cache import cache_page
-from histogram import *
+from .histogram import *
 
 @cache_page(60 * 60 * 3)
 def model(request, model=None):

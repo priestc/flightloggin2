@@ -11,8 +11,8 @@ from logbook.constants import FIELD_TITLES, DB_FIELDS
 from logbook.models import Flight
 from main.mixins import NothingHereMixin
 
-from utils import datetimeRange
-from image_formats import plot_png, plot_svg, plot_png2, plot_svg2
+from .utils import datetimeRange
+from .image_formats import plot_png, plot_svg, plot_png2, plot_svg2
 
 
 class EmptyGraph(Exception):
@@ -113,7 +113,7 @@ class ProgressGraph(NothingHereMixin):
             for tl in self.ax2.get_yticklabels():
                 tl.set_color(c)
         
-        from format_ticks import format_line_ticks    
+        from .format_ticks import format_line_ticks    
         format_line_ticks(ax, self.year_range)
         ax.grid(True)
     
@@ -169,10 +169,10 @@ class Plot(object):
         self.twin = twin
         
         
-        if not 'drawstyle' in kwargs.keys():
+        if not 'drawstyle' in list(kwargs.keys()):
             self.kwargs['drawstyle'] = 'steps-post'
         
-        if not 'lw' in kwargs.keys():
+        if not 'lw' in list(kwargs.keys()):
             self.kwargs['lw'] = 2
         
         self.unit = "Accumulated Flight Hours"

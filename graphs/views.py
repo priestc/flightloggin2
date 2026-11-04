@@ -5,8 +5,8 @@ from annoying.decorators import render_to
 from share.decorator import no_share
 from logbook.constants import GRAPH_FIELDS, AGG_FIELDS, FIELD_TITLES
 
-from constants import PLOT_COLORS
-from linegraph import LogbookProgressGraph, LogbookPlot
+from .constants import PLOT_COLORS
+from .linegraph import LogbookProgressGraph, LogbookPlot
 
 @no_share('other')
 def linegraph_image(request, columns, dates=None, ext='png',
@@ -72,7 +72,7 @@ def linegraph_image(request, columns, dates=None, ext='png',
 
 def bargraph_image(request, column, func, agg):
     
-    import bargraph as g
+    from . import bargraph as g
         
     if agg == 'person':
         Graph = g.PersonBarGraph
@@ -150,7 +150,7 @@ def bargraphs(request):
     the view function that renders the bargraph builder interface
     """
     
-    from constants import BAR_AGG_FIELDS, BAR_FIELDS
+    from .constants import BAR_AGG_FIELDS, BAR_FIELDS
     
     column_options = []
     a = column_options.append

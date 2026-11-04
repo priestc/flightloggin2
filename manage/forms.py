@@ -1,6 +1,6 @@
 from django import forms
 from django.forms import ModelChoiceField
-from models import *
+from .models import *
 from logbook.forms import PopupFlightForm
 from plane.models import Plane
        

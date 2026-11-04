@@ -1,5 +1,5 @@
 from django.conf import settings
-from constants import GOOGLE_ADS
+from .constants import GOOGLE_ADS
 
 
 def css_path(request):

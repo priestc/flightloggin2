@@ -116,7 +116,7 @@ class BadgeStatus(object):
             badge.awarded_flight=awarding_flight
             badge.level = level
             badge.save()
-            print "updated badge - %s - %s - %s" % (self.title, level, awarding_flight.date)
+            print("updated badge - %s - %s - %s" % (self.title, level, awarding_flight.date))
         else:
             # new badge! create it!
             AwardedBadge.objects.create(
@@ -125,7 +125,7 @@ class BadgeStatus(object):
                 awarded_flight=awarding_flight,
                 level=level,
             )
-            print "new badge - %s - %s - %s" % (self.title, level, awarding_flight.date)
+            print("new badge - %s - %s - %s" % (self.title, level, awarding_flight.date))
 
 class SingleBadgeStatus(BadgeStatus):
     
@@ -863,7 +863,7 @@ def get_badges_classes():
     """
     badge_classes = []
     exclude = ("BadgeStatus", 'MultipleLevelBadgeStatus', 'SingleBadgeStatus')
-    for name, class_ in globals().iteritems():
+    for name, class_ in globals().items():
         is_descended = hasattr(class_, 'mro') and BadgeStatus in class_.mro()
         is_not_excluded = name not in exclude
         is_enabled = hasattr(class_, 'disabled') and not class_.disabled

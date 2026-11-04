@@ -1,5 +1,5 @@
 from django.conf.urls.defaults import *
-from models import Plane
+from .models import Plane
 
 from django.conf import settings
 username_regex = settings.REGEX_USERNAME

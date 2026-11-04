@@ -24,6 +24,6 @@ for key in bucket.get_all_keys():
         latest_dt = dt
 
 if latest_key:
-    print "latest dump: %s" % latest_dt
+    print("latest dump: %s" % latest_dt)
     os.chdir('/srv/flightloggin/dumps') # change to dump dir
     latest_key.get_contents_to_filename('latest_dump') # download dump

@@ -7,6 +7,6 @@ class SimpleTest(TestCase):
         """
         
         response = self.client.get('/')
-        self.failUnlessEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200)
         
-        self.failUnlessEqual(1 + 1, 2)
+        self.assertEqual(1 + 1, 2)

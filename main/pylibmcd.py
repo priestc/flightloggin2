@@ -6,7 +6,7 @@ Use it by setting CACHE_BACKEND in settings.py, e.g.:
 
 CACHE_BACKEND = 'projdir.utils.pylibmcd://127.0.0.1:11211/'
 """
-from __future__ import with_statement
+
 from django.core.cache.backends.base import BaseCache
 from django.utils.encoding import smart_unicode, smart_str
 
@@ -24,7 +24,7 @@ class CacheClass(BaseCache):
             return getattr(mc, method)(*params)
 
     def add(self, key, value, timeout=None):
-        if isinstance(value, unicode):
+        if isinstance(value, str):
             value = value.encode('utf-8')
         return self._call('add', smart_str(key), value,
                 self.default_timeout if timeout is None else timeout)
@@ -34,13 +34,13 @@ class CacheClass(BaseCache):
         if val is None:
             return default
         else:
-            if isinstance(val, basestring):
+            if isinstance(val, str):
                 return smart_unicode(val)
             else:
                 return val
 
     def set(self, key, value, timeout=None):
-        if isinstance(value, unicode):
+        if isinstance(value, str):
             value = value.encode('utf-8')
         self._call('set', smart_str(key), value,
                 self.default_timeout if timeout is None else timeout)
@@ -49,11 +49,11 @@ class CacheClass(BaseCache):
         self._call('delete', smart_str(key))
 
     def get_many(self, keys):
-        return self._call('get_multi', map(smart_str, keys))
+        return self._call('get_multi', list(map(smart_str, keys)))
 
     def set_many(self, mapping, timeout=None):
         return self._call('set_multi',
-                dict((smart_str(key), val) for key, val in mapping.iteritems()),
+                dict((smart_str(key), val) for key, val in mapping.items()),
                 self.default_timeout if timeout is None else timeout)
 
     def close(self, **kwargs):

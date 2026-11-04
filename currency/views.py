@@ -4,8 +4,8 @@ from share.decorator import no_share
 from plane.models import Plane
 from plane.constants import CURRENCIES
 from logbook.models import Flight
-from currbox import MediCurrBox, LandCurrBox, CertsCurrBox, InstCurrBox
-from FAA import FAA_Landing, FAA_Medical, FAA_Instrument, FAA_Certs
+from .currbox import MediCurrBox, LandCurrBox, CertsCurrBox, InstCurrBox
+from .FAA import FAA_Landing, FAA_Medical, FAA_Instrument, FAA_Certs
 
 @no_share('other')
 @render_to('currency.html')

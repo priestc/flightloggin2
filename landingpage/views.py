@@ -17,7 +17,7 @@ from django.views.decorators.cache import cache_page
 
 from profile.models import Profile
 from site_stats.models import StatDB
-from forms import RegistrationForm
+from .forms import RegistrationForm
 
 def landingpage(request):
 
@@ -115,7 +115,7 @@ def fb_registration_callback(request):
         dob=dob,
     )
     
-    print response
+    print(response)
 
 
 def send_reset_email(user):
@@ -148,7 +148,7 @@ def send_reset_email(user):
 def base64_url_decode(inp):
     padding_factor = (4 - len(inp) % 4) % 4
     inp += "="*padding_factor 
-    return base64.b64decode(unicode(inp).translate(dict(zip(map(ord, u'-_'), u'+/'))))
+    return base64.b64decode(str(inp).translate(dict(list(zip(list(map(ord, '-_')), '+/')))))
 
 def parse_signed_request(signed_request, secret):
     l = signed_request.split('.', 2)

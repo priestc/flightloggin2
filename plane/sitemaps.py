@@ -1,5 +1,5 @@
 from django.contrib.sitemaps import Sitemap
-from models import Plane
+from .models import Plane
 
 class TailnumberSitemap(Sitemap):
     changefreq = "weekly"

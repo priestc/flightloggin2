@@ -1,5 +1,5 @@
 from django.db import models
-from signals import *
+from .signals import *
 
 class NewsItem(models.Model):
 

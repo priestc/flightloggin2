@@ -20,4 +20,4 @@ class Command(BaseCommand):
         ss.save_to_db()
         stop = datetime.datetime.now()
         
-        print "%s -- %s" % (datetime.datetime.now(), stop - start)
+        print("%s -- %s" % (datetime.datetime.now(), stop - start))

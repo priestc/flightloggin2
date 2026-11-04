@@ -5,12 +5,12 @@ from django.conf import settings
 
 from plane.models import Plane
 from route.models import Route
-from constants import *
-from utils import to_minutes
-from fuel_burn import FuelBurn
+from .constants import *
+from .utils import to_minutes
+from .fuel_burn import FuelBurn
 
 from main.enhanced_model import QuerySetManager, EnhancedModel
-from queryset_manager import FlightQuerySet
+from .queryset_manager import FlightQuerySet
 
 class Flight(EnhancedModel):
 
@@ -63,7 +63,7 @@ class Flight(EnhancedModel):
         get_latest_by = 'date'
         
     def __unicode__(self):
-        return u"%s -- %s" % (self.date, self.remarks)
+        return "%s -- %s" % (self.date, self.remarks)
     
     @models.permalink
     def get_absolute_url(self):
@@ -87,7 +87,7 @@ class Flight(EnhancedModel):
 
         if (not no_badges) and settings.BADGES_ENABLE:
             from badges.models import award_badges
-            print "doing badge calc"
+            print("doing badge calc")
             award_badges(self)
     
     @classmethod
@@ -108,7 +108,7 @@ class Flight(EnhancedModel):
         for f in flights.order_by('-date').iterator():
             date = colored(f.date, 'blue')
             route = colored(f.route_string, 'blue', attrs=['bold'])
-            print('{2}: {0} {1}'.format(date, route, f.user))
+            print(('{2}: {0} {1}'.format(date, route, f.user)))
             f.render_route()
     
     def render_route(self):
@@ -515,8 +515,8 @@ class Flight(EnhancedModel):
             page_of_flights = paginator.page(paginator.num_pages)
             page = paginator.num_pages
 
-        b = range(1, page)[-5:]                        # before block
-        a = range(page, paginator.num_pages+1)[1:6]    # after block
+        b = list(range(1, page))[-5:]                        # before block
+        a = list(range(page, paginator.num_pages+1))[1:6]    # after block
         
         return b, a, page_of_flights
 

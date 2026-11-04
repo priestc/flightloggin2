@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required
 from share.decorator import secret_key, no_share
 from django.views.decorators.cache import cache_page
 
-from states import get_states_data, get_countries_data
+from .states import get_states_data, get_countries_data
 
 @cache_page(60 * 60 * 6)
 def states_data(request, type_):
