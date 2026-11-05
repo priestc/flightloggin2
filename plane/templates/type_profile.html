@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load pagination_tags %}
 {% load profile_lists %}
 {% load cache %}
 
@@ -33,7 +34,7 @@
     </tr>
     <tr>
         <th>Tailnumbers that are a {{ ty }}</th>
-        <td>{{ tailnumbers|list_tailnumbers }}</td>
+        <td>{% autopaginate tailnumbers 200 %}{{ tailnumbers|list_tailnumbers }}{% if page_obj.paginator.num_pages > 1 %}<p class="paginate">{% paginate %}</p>{% endif %}</td>
     </tr>
 </table>
 <br>

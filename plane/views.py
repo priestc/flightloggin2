@@ -21,7 +21,8 @@ from .forms import PopupPlaneForm
 @no_share('logbook')
 @render_to('planes.html')
 def planes(request):
-    planes = Plane.objects.filter(user=request.display_user)
+    planes = Plane.objects.filter(user=request.display_user).order_by(
+        'manufacturer', 'type', 'tailnumber', 'id')
     form = PopupPlaneForm()
     changed = False
     
@@ -145,7 +146,7 @@ def type_profile(request, ty):
     tailnumbers = Plane.objects\
                        .values_list('tailnumber', flat=True)\
                        .filter(type__iexact=ty)\
-                       .order_by()\
+                       .order_by('tailnumber')\
                        .distinct()
     
     return locals()
@@ -179,7 +180,7 @@ def model_profile(request, model):
     tailnumbers = Plane.objects\
                        .values_list('tailnumber', flat=True)\
                        .filter(model__iexact=model)\
-                       .order_by()\
+                       .order_by('tailnumber')\
                        .distinct()
     
     avg_speed = Flight.objects\

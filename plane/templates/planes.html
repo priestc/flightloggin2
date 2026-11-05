@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load plane_tags %}
+{% load plane_tags pagination_tags %}
 
 {% block description %}{{ request.display_user.username }}'s planes{% endblock%}
 
@@ -29,6 +29,7 @@
             </tr>
         </thead>
         <tbody>
+        {% autopaginate planes 100 %}
         {% for plane in planes %}
             <tr>
                 <td id="p{{ plane.id }}_tailnumber" title="Tailnumber (click to edit)">
@@ -57,6 +58,7 @@
             
         </tbody>
     </table>
+    {% if page_obj.paginator.num_pages > 1 %}<p class="paginate">{% paginate %}</p>{% endif %}
 
     <div id="mass_edit_link">
         {% if not request.shared %}
@@ -72,7 +74,7 @@
         </tr>
     </table>
     
-    <form id="new_plane_form" action="{% url 'planes' request.display_user.username %}" method="post">
+    <form id="new_plane_form" action="{% url 'planes' request.display_user.username %}{% if request.GET.page %}?page={{ request.GET.page|urlencode }}{% endif %}" method="post">
         {% csrf_token %}
         <table class="single_column">
             <tbody>
