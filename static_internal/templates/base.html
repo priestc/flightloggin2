@@ -13,7 +13,7 @@
 	        window.google_analytics_uacct = "UA-501381-5";
         </script>
 
-        <link rel="stylesheet" type="text/css" href="{% static CSS_URL %}/screen.css">
+        <link rel="stylesheet" type="text/css" href="{% static CSS_URL|add:'/screen.css' %}">
 
         <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
         <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.1/jquery-ui.min.js"></script>
@@ -30,7 +30,7 @@
 
             <div id="inner_header">
 
-                <a href="/"><img id="logo" src="{% static CSS_URL %}/logo.png" alt="FlightLogg.in' Logo" /></a>
+                <a href="/"><img id="logo" src="{% static CSS_URL|add:'/logo.png' %}" alt="FlightLogg.in' Logo" /></a>
 
                 <div id="userbox" style="float: right; overflow: hidden">
                     <div style="float: left; margin-top: 10px">

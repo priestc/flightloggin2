@@ -30,9 +30,9 @@ def help(request):
 def not_found(request):
     return HttpResponse('404')
 
-@render_to('500.html')
 def handler500(request):
-    return {'shared': False}
+    from django.shortcuts import render
+    return render(request, '500.html', {'shared': False}, status=500)
 
 @never_cache
 def is_alive(request):

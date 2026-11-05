@@ -70,7 +70,7 @@ def proper_ad(request):
     
     #######
     
-    import os
-    CSS_URL = os.path.join(settings.MEDIA_URL, "css", "style-%s" % style)
-    
+    # path of this style's directory inside the static files
+    CSS_URL = "css/style-%s" % style
+
     return {"proper_ad": ad_text, 'CSS_URL': CSS_URL}
