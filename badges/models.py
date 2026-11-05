@@ -59,7 +59,7 @@ class AwardedBadge(models.Model):
         """
         Count of badges that the user has been awarded.
         """
-        return cls.objects.filter(user=user).aggregate(s=models.Sum('level'))['s']
+        return (cls.objects.filter(user=user).aggregate(s=models.Sum('level'))['s'] or 0)
     
     def award(status_class):
         """
@@ -281,7 +281,7 @@ class TranscontinentalBadgeStatus(SingleBadgeStatus):
 
     def add(self):
         all_flights = Flight.objects.filter(user=self.user)\
-            .select_related('route__routebase__location__country')
+            .select_related('route').prefetch_related('route__routebase_set__location__country')
 
         for flight in all_flights:
             continents = set()
@@ -367,7 +367,7 @@ class OneThousandHourBadgeStatus(SingleBadgeStatus):
                 return
 
     def eligible(self):
-        hours = self.flights.sim(False).aggregate(s=models.Sum('total'))['s']
+        hours = (self.flights.sim(False).aggregate(s=models.Sum('total'))['s'] or 0)
         c = self.flights.count()
         return hours >= 1000 and c > 100
 
@@ -391,7 +391,7 @@ class FiveThousandHourBadgeStatus(SingleBadgeStatus):
                 return
 
     def eligible(self):
-        hours = self.flights.sim(False).aggregate(s=models.Sum('total'))['s']
+        hours = (self.flights.sim(False).aggregate(s=models.Sum('total'))['s'] or 0)
         c = self.flights.count()
         return hours >= 5000 and c > 500
 
@@ -415,7 +415,7 @@ class TenThousandHourBadgeStatus(SingleBadgeStatus):
                 return
 
     def eligible(self):
-        hours = self.flights.sim(False).aggregate(s=models.Sum('total'))['s']
+        hours = (self.flights.sim(False).aggregate(s=models.Sum('total'))['s'] or 0)
         c = self.flights.count()
         return hours >= 10000 and c > 500
 
@@ -450,7 +450,7 @@ class PrivateBadgeStatus(SingleBadgeStatus):
     description = "Meeting all of the requirements for the private pilot certificate"
     
     def eligible(self):
-        if self.flights.sim(False).aggregate(t=models.Sum('total'))['t'] < 40:
+        if (self.flights.sim(False).aggregate(t=models.Sum('total'))['t'] or 0) < 40:
             return False
         milestone = Part61_Private(user=self.user, as_of_date=self.new_flight.date)
         d = milestone.calculate()
@@ -466,7 +466,7 @@ class ATPBadgeStatus(SingleBadgeStatus):
     description = "Meeting all the requirements for the ATP certificate"
 
     def eligible(self):
-        if self.flights.sim(False).aggregate(t=models.Sum('total'))['t'] < 1500:
+        if (self.flights.sim(False).aggregate(t=models.Sum('total'))['t'] or 0) < 1500:
             return False
         milestone = ATP(user=self.user, as_of_date=self.new_flight.date)
         d = milestone.calculate()
@@ -492,7 +492,7 @@ class MasterInstructorBadgeStatus(SingleBadgeStatus):
                 return
 
     def eligible(self):
-        hours = self.flights.aggregate(s=models.Sum('dual_g'))['s']
+        hours = (self.flights.aggregate(s=models.Sum('dual_g'))['s'] or 0)
         return hours > 1000
 
 
@@ -531,7 +531,7 @@ class MileHighClubBadgeStatus(SingleBadgeStatus):
 
     def eligible(self):
         for routebase in self.new_flight.route.routebase_set.filter(location__isnull=False):
-            if getattr(routebase.location, 'elevation', 0) > self.mile:
+            if (getattr(routebase.location, 'elevation', 0) or 0) > self.mile:
                 return True
         return False
 
@@ -552,7 +552,7 @@ class SwimmingPoolOfFuelBadgeStatus(SingleBadgeStatus):
                 return
 
     def eligible(self):
-        total_gals = self.flights.aggregate(s=models.Sum('gallons'))['s']
+        total_gals = (self.flights.aggregate(s=models.Sum('gallons'))['s'] or 0)
         return total_gals >= self.capacity
 
 class FuelTruckBadgeStatus(SwimmingPoolOfFuelBadgeStatus):
@@ -570,13 +570,13 @@ class ToTheMoonBadgeStatus(SingleBadgeStatus):
         all_flights = Flight.objects.filter(user=self.user).order_by('date', 'id')
         dis = 0
         for flight in all_flights:
-            dis += flight.route.total_line_all
+            dis += flight.route.total_line_all or 0
             if dis >= self.distance:
                 self.grant_badge(level=1, awarding_flight=flight)
                 return
 
     def eligible(self):
-        total_dis = self.flights.aggregate(s=models.Sum('gallons'))['s']
+        total_dis = (self.flights.aggregate(s=models.Sum('route__total_line_all'))['s'] or 0)
         return total_dis >= self.distance
 
 class AroundTheEarthBadgeStatus(ToTheMoonBadgeStatus):
@@ -600,7 +600,7 @@ class ExplorerBadgeStatus(MultipleLevelBadgeStatus):
     def add(self):
         all_flights = Flight.objects.filter(user=self.user)\
                                     .order_by('date', 'id')\
-                                    .select_related('route__routebase__location')
+                                    .select_related('route').prefetch_related('route__routebase_set__location')
         visited = set()
         level = 0
         awarding_flight = None
@@ -644,7 +644,7 @@ class ClassBBadgeStatus(MultipleLevelBadgeStatus):
         all_flights = Flight.objects.filter(user=self.user)\
                             .order_by('date', 'id')\
                             .filter(route__routebase__location__identifier__in=self.class_b)\
-                            .select_related('route__routebase__location')
+                            .select_related('route').prefetch_related('route__routebase_set__location')
         visited = set()
         level = 0
         awarding_flight = None
@@ -742,7 +742,7 @@ class WorldExplorerBadgeStatus(MultipleLevelBadgeStatus):
     def add(self):
         all_flights = Flight.objects.filter(user=self.user)\
                             .order_by('date', 'id')\
-                            .select_related('route__routebase__location__country')
+                            .select_related('route').prefetch_related('route__routebase_set__location__country')
         visited = set()
         level = 0
         awarding_flight = None

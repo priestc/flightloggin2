@@ -282,7 +282,8 @@ class MassEntryFormset(BaseModelFormSet):
     def __init__(self, *args, **kwargs):
 
         self.user = kwargs.pop('user')
-        self.text_plane = self.user.get_profile().text_plane
+        from logbook.utils import wants_text_plane
+        self.text_plane = wants_text_plane(self.user.get_profile())
         
         super(MassEntryFormset, self).__init__(*args, **kwargs)
 

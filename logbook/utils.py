@@ -70,6 +70,21 @@ def logbook_url(user, page):
 
     return reverse(view, kwargs=kwargs)
 
+# Above this many planes, a dropdown is unusable (and makes the logbook page
+# several hundred KB), so the plane is typed as a tailnumber instead.
+MAX_DROPDOWN_PLANES = 200
+
+
+def wants_text_plane(profile):
+    """True if the plane should be entered as text rather than picked from a list."""
+    from plane.models import Plane
+
+    if profile.text_plane:
+        return True
+    return Plane.objects.filter(user_id=profile.user_id, retired=False)\
+                        .count() > MAX_DROPDOWN_PLANES
+
+
 def proper_plane_widget(profile):
     """
     Prepares the popup flight form based on how the user wants each field
@@ -78,7 +93,7 @@ def proper_plane_widget(profile):
     
     from logbook.forms import PlaneTextInput
     
-    if profile.text_plane:
+    if wants_text_plane(profile):
         return PlaneTextInput()
 
 def expire_logbook_cache_totals(user=None):
