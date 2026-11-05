@@ -60,6 +60,7 @@ install -d -o "$APP_USER" -g "$APP_USER" -m 755 \
     "$APP_HOME" "$APP_HOME/static" "$APP_HOME/media"
 install -d -o "$APP_USER" -g "$APP_USER" -m 700 \
     "$APP_HOME/uploads" "$APP_HOME/cache" "$APP_HOME/states"
+install -d -o "$APP_USER" -g "$APP_USER" -m 700 "$APP_HOME/cache/matplotlib"
 
 echo "== database role (peer auth over the local socket, no password)"
 sudo -u postgres psql -qtAc "SELECT 1 FROM pg_roles WHERE rolname='$APP_USER'" | grep -q 1 || \
@@ -105,10 +106,11 @@ User=$APP_USER
 Group=$APP_USER
 EnvironmentFile=$ENV_FILE
 Environment=DB_STATEMENT_TIMEOUT_MS=25000
+Environment=MPLCONFIGDIR=$APP_HOME/cache/matplotlib
 WorkingDirectory=$APP_HOME/app
 ExecStart=$APP_HOME/venv/bin/gunicorn flightloggin.wsgi:application \\
     --bind 127.0.0.1:8000 --workers 2 --threads 2 --timeout 60 \\
-    --max-requests 1000 --max-requests-jitter 100
+    --max-requests 1000 --max-requests-jitter 100 --preload
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
