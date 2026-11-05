@@ -1,3 +1,6 @@
+from main.site_cache import cached
+
+DAY = 24 * 60 * 60
 from django.shortcuts import get_object_or_404
 import json
 
@@ -93,62 +96,34 @@ def mass_planes(request, page=0):
 
 @render_to('tailnumber_profile.html')
 def tailnumber_profile(request, tn):
-    
-    types = Plane.objects\
-                 .filter(hidden=False)\
-                 .filter(tailnumber__iexact=tn)\
-                 .values_list('type', flat=True)\
-                 .exclude(type="")\
-                 .order_by()\
-                 .distinct()
-                 
-    models = Plane.objects\
-                 .filter(hidden=False)\
-                 .filter(tailnumber__iexact=tn)\
-                 .values_list('model', flat=True)\
-                 .exclude(model="")\
-                 .order_by()\
-                 .distinct()
-    
-    users = Plane.get_profiles(tailnumber=tn)
-    
-    t = Flight.objects\
-              .filter(plane__tailnumber__iexact=tn)\
-              .filter(plane__hidden=False)\
-                    
-    t_hours = t.aggregate(s=Sum('total'))['s']             
-    t_flights = t.count()
-    
-    routes = Route.objects.filter(flight__plane__tailnumber=tn,
-                                  flight__plane__hidden=False)
-    
+    planes = Plane.objects.filter(hidden=False, tailnumber__iexact=tn)
+    flights = Flight.objects.filter(plane__tailnumber__iexact=tn, plane__hidden=False)
+
+    types = cached('tn-types', [tn], lambda: list(
+        planes.exclude(type="").values_list('type', flat=True).order_by('type').distinct())) or []
+    models = cached('tn-models', [tn], lambda: list(
+        planes.exclude(model="").values_list('model', flat=True).order_by('model').distinct())) or []
+    users = cached('tn-users', [tn], lambda: list(Plane.get_profiles(tailnumber=tn)), timeout=DAY) or []
+    t_hours = cached('tn-hours', [tn], lambda: flights.aggregate(s=Sum('total'))['s'])
+    t_flights = cached('tn-flights', [tn], flights.count)
+
     return locals()
 
 @render_to('type_profile.html')
 def type_profile(request, ty):
-    
+    flights = Flight.objects.filter(plane__type__iexact=ty)
+
     ## the users who have flown this type
-    users = Plane.get_profiles(type=ty)
-    
-    t_hours = Flight.objects\
-                    .filter(plane__type__iexact=ty)\
-                    .aggregate(s=Sum('total'))['s'] 
-    
-    t_flights = Flight.objects.filter(plane__type__iexact=ty).count()
-    
-    u_airports = Location.objects\
-                         .filter(routebase__route__flight__plane__type__iexact=ty,
-                                 loc_class__lte=2)\
-                         .order_by()\
-                         .distinct()\
-                         .count()
-    
-    tailnumbers = Plane.objects\
-                       .values_list('tailnumber', flat=True)\
-                       .filter(type__iexact=ty)\
-                       .order_by('tailnumber')\
-                       .distinct()
-    
+    users = cached('type-users', [ty], lambda: list(Plane.get_profiles(type=ty)), timeout=DAY) or []
+    t_hours = cached('type-hours', [ty], lambda: flights.aggregate(s=Sum('total'))['s'])
+    t_flights = cached('type-flights', [ty], flights.count)
+    u_airports = cached('type-airports', [ty], lambda: Location.objects
+                        .filter(routebase__route__flight__plane__type__iexact=ty, loc_class__lte=2)
+                        .values('id').distinct().count())
+    tailnumbers = cached('type-tails', [ty], lambda: list(
+        Plane.objects.filter(type__iexact=ty).values_list('tailnumber', flat=True)
+                     .order_by('tailnumber').distinct())) or []
+
     return locals()
 
 @render_to('model_profile.html')
@@ -156,42 +131,26 @@ def model_profile(request, model):
     
     url_model = model
     model = model.replace('_', ' ')
-    
-    ## the users who have flown this type
-    users = Plane.get_profiles(model=model)
-    
-    # total hours in model
-    t_hours = Flight.objects\
-                    .filter(plane__model__iexact=model)\
-                    .aggregate(s=Sum('total'))['s'] 
-    
-    # total flights in model
-    t_flights = Flight.objects.filter(plane__model__iexact=model).count()
-    
-    # unique airports
-    u_airports = Location.objects\
-                         .filter(routebase__route__flight__plane__model__iexact=model,
-                                 loc_class__lte=2)\
-                         .order_by()\
-                         .distinct()\
-                         .count()
-    
-    # tailnumbers of this model
-    tailnumbers = Plane.objects\
-                       .values_list('tailnumber', flat=True)\
-                       .filter(model__iexact=model)\
-                       .order_by('tailnumber')\
-                       .distinct()
-    
-    avg_speed = Flight.objects\
-                      .user('ALL')\
-                      .filter(plane__model__iexact=model)\
-                      .exclude(speed__lte=30)\
-                      .exclude(app__gt=1)\
-                      .exclude(route__total_line_all__lt=50)\
-                      .aggregate(s=Avg('speed'))['s'] 
-                      
-    
+    flights = Flight.objects.filter(plane__model__iexact=model)
+
+    ## the users who have flown this model
+    users = cached('model-users', [model], lambda: list(Plane.get_profiles(model=model)), timeout=DAY) or []
+    t_hours = cached('model-hours', [model], lambda: flights.aggregate(s=Sum('total'))['s'])
+    t_flights = cached('model-flights', [model], flights.count)
+    u_airports = cached('model-airports', [model], lambda: Location.objects
+                        .filter(routebase__route__flight__plane__model__iexact=model, loc_class__lte=2)
+                        .values('id').distinct().count())
+    tailnumbers = cached('model-tails', [model], lambda: list(
+        Plane.objects.filter(model__iexact=model).values_list('tailnumber', flat=True)
+                     .order_by('tailnumber').distinct())) or []
+    avg_speed = cached('model-speed', [model], lambda: Flight.objects
+                       .user('ALL')
+                       .filter(plane__model__iexact=model)
+                       .exclude(speed__lte=30)
+                       .exclude(app__gt=1)
+                       .exclude(route__total_line_all__lt=50)
+                       .aggregate(s=Avg('speed'))['s'])
+
     return locals()
 
 @render_to('search_tailnumbers.html')

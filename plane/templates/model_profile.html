@@ -23,11 +23,11 @@
     </tr>
     <tr>
         <th>Total hours logged in a {{ model }}</th>
-        <td><big><strong>{{ t_hours|floatformat:1|intcomma }}</strong></big></td>
+        <td><big><strong>{{ t_hours|default_if_none:"–"|floatformat:1|intcomma }}</strong></big></td>
     </tr>
     <tr>
         <th>Total number of flights logged in a {{ model }}</th>
-        <td><big><strong>{{ t_flights|intcomma }}</strong></big></td>
+        <td><big><strong>{{ t_flights|default_if_none:"–"|intcomma }}</strong></big></td>
     </tr>
     <tr>
         <th>Tailnumbers that are a {{ model }}</th>

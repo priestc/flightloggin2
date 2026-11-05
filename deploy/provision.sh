@@ -48,7 +48,8 @@ shared_buffers = 128MB
 effective_cache_size = 384MB
 work_mem = 4MB
 maintenance_work_mem = 64MB
-random_page_cost = 2.0
+# random reads on the free-tier standard disk are ~250x slower than sequential
+random_page_cost = 30
 EOF
 systemctl restart postgresql
 
@@ -103,6 +104,7 @@ Requires=postgresql.service
 User=$APP_USER
 Group=$APP_USER
 EnvironmentFile=$ENV_FILE
+Environment=DB_STATEMENT_TIMEOUT_MS=25000
 WorkingDirectory=$APP_HOME/app
 ExecStart=$APP_HOME/venv/bin/gunicorn flightloggin.wsgi:application \\
     --bind 127.0.0.1:8000 --workers 2 --threads 2 --timeout 60 \\

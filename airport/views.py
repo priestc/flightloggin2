@@ -29,18 +29,17 @@ def airport_profile(request, navaid, ident):
     if loc.loc_class == 2 and not navaid:
         raise Http404
     
-    users = Location.get_profiles(ident, 'identifier')
-    
-    tailnumbers = Plane.objects\
-                       .exclude(tailnumber="")\
-                       .values_list('tailnumber', flat=True)\
-                       .filter(flight__route__routebase__location__identifier=ident)\
-                       .order_by('tailnumber')\
-                       .distinct()
-                       
-    t_flights = Flight.objects\
-                      .filter(route__routebase__location__identifier=ident)\
-                      .count()
+    from main.site_cache import cached
+
+    users = cached('loc-users', [ident], lambda: list(
+        Location.get_profiles(ident, 'identifier')), timeout=24 * 60 * 60) or []
+    tailnumbers = cached('loc-tails', [ident], lambda: list(
+        Plane.objects.exclude(tailnumber="")
+                     .filter(flight__route__routebase__location__identifier=ident)
+                     .values_list('tailnumber', flat=True)
+                     .order_by('tailnumber').distinct())) or []
+    t_flights = cached('loc-flights', [ident], Flight.objects
+                       .filter(route__routebase__location__identifier=ident).count)
                       
     lc = loc.get_loc_class_display().lower()
     
@@ -55,7 +54,6 @@ def airport_profile(request, navaid, ident):
     kwargs ={'ident': loc.identifier, 'type': ty}
     
     kml_url = reverse("routes_for_location-kml", kwargs=kwargs)
-    print(kml_url)
     
     return locals()
     

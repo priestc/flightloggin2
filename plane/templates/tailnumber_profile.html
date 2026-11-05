@@ -21,11 +21,11 @@
     </tr>
     <tr>
         <th>Total hours logged in {{ tn }}</th>
-        <td><big><strong>{{ t_hours }}</strong></big></td>
+        <td><big><strong>{{ t_hours|default_if_none:"–" }}</strong></big></td>
     </tr>
     <tr>
         <th>Total number of flights logged in {{ tn }}</th>
-        <td><big><strong>{{ t_flights }}</strong></big></td>
+        <td><big><strong>{{ t_flights|default_if_none:"–" }}</strong></big></td>
     </tr>
     <tr>
         <th>Types {{ tn }} has been registered to</th>

@@ -22,15 +22,15 @@
     </tr>
     <tr>
         <th>Total hours logged in a {{ ty }}</th>
-        <td><big><strong>{{ t_hours }}</strong></big></td>
+        <td><big><strong>{{ t_hours|default_if_none:"–" }}</strong></big></td>
     </tr>
     <tr>
         <th>Total number of flights logged in a {{ ty }}</th>
-        <td><big><strong>{{ t_flights }}</strong></big></td>
+        <td><big><strong>{{ t_flights|default_if_none:"–" }}</strong></big></td>
     </tr>
     <tr>
         <th>Number of unique airports a {{ ty }} has visited</th>
-        <td><big><strong>{{ u_airports }}</strong></big></td>
+        <td><big><strong>{{ u_airports|default_if_none:"–" }}</strong></big></td>
     </tr>
     <tr>
         <th>Tailnumbers that are a {{ ty }}</th>

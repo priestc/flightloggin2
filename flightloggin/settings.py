@@ -67,6 +67,12 @@ DATABASES = {
     }
 }
 
+# Cancel any single query that runs longer than this (web server only; set in
+# the systemd unit so cron jobs and management commands aren't limited).
+if env('DB_STATEMENT_TIMEOUT_MS'):
+    DATABASES['default'].setdefault('OPTIONS', {})['options'] = \
+        '-c statement_timeout=%d' % int(env('DB_STATEMENT_TIMEOUT_MS'))
+
 if env('GDAL_LIBRARY_PATH'):
     GDAL_LIBRARY_PATH = env('GDAL_LIBRARY_PATH')
 if env('GEOS_LIBRARY_PATH'):
