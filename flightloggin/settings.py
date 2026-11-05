@@ -30,7 +30,11 @@ ALLOWED_HOSTS = [
     env('DJANGO_ALLOWED_HOSTS', 'flightlogg.in,www.flightlogg.in,localhost,127.0.0.1').split(',')
     if h.strip()
 ]
-CSRF_TRUSTED_ORIGINS = ['https://flightlogg.in', 'https://www.flightlogg.in']
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in
+    env('DJANGO_CSRF_TRUSTED_ORIGINS', 'https://flightlogg.in,https://www.flightlogg.in').split(',')
+    if o.strip()
+]
 
 ADMINS = [('Chris', 'nbvfour@gmail.com')]
 MANAGERS = ADMINS
