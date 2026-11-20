@@ -105,7 +105,7 @@ class EmailBackup(object):
     def make_unsubscrbe_link(self):        
         from main.utils import unsubscribe_token
         token = unsubscribe_token(self.user.id)
-        url = "http://flightlogg.in/change_email.html?u=%s&t=%s"
+        url = "https://flightlogg.in/change_email.html?u=%s&t=%s"
         
         return url % (self.user.id, token)
     

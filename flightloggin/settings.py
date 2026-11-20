@@ -64,6 +64,9 @@ DATABASES = {
         'HOST': env('DB_HOST', ''),
         'PORT': env('DB_PORT', ''),
         'CONN_MAX_AGE': 60,
+        # reconnect instead of erroring when a kept-alive connection was
+        # dropped (e.g. deploy/migrate.sh ending sessions during a move)
+        'CONN_HEALTH_CHECKS': True,
     }
 }
 
@@ -139,6 +142,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'main.read_only.ReadOnlyMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -172,6 +176,7 @@ TEMPLATES = [
                 'main.context_processors.figure_navbar',
                 'main.context_processors.site_url',
                 'badges.context_processors.badge_count',
+                'main.read_only.read_only_banner',
             ],
             'builtins': ['django.templatetags.static'],
         },
@@ -238,6 +243,9 @@ COMMON_USER_ID = int(env('COMMON_USER_ID', '1'))
 # the url title where the states will show up, eg: /states/<user>
 STATES_URL = 'states'
 UPLOADS_DIR = env('UPLOADS_DIR', '/tmp/fl-uploads')
+# while this file exists the site refuses writes (see main/read_only.py)
+READ_ONLY_FLAG = env('READ_ONLY_FLAG', '/etc/flightloggin/read-only')
+
 BASE_MAP_PATH = env('BASE_MAP_PATH', os.path.join(PROJECT_ROOT, 'media', 'states'))
 BADGES_ENABLE = True
 

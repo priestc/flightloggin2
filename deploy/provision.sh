@@ -1,8 +1,7 @@
 #!/bin/bash
 # Prepare a fresh Debian 13 VM to run FlightLoggin'. Safe to re-run.
 #
-#   gcloud compute ssh flightloggin --zone=us-central1-a --project=flightloggin \
-#       --command='sudo bash -s' < deploy/provision.sh
+#   ssh flightloggin-gcp "sudo SITES='...' BACKUP_BUCKET=... bash -s" < deploy/provision.sh
 #
 # Set SITES to the hostnames Caddy should serve (and get certificates for).
 # Only list names whose DNS already points at this VM.
@@ -36,7 +35,7 @@ apt-get install -yq --no-install-recommends \
     postgresql postgresql-17-postgis-3 postgis \
     python3-venv python3-dev build-essential libpq-dev \
     gdal-bin \
-    caddy git rsync unattended-upgrades fonts-dejavu-core
+    caddy git rsync zstd unattended-upgrades fonts-dejavu-core
 systemctl enable --now unattended-upgrades >/dev/null
 
 echo "== postgres (tuned for 1 GB RAM, local connections only)"
@@ -90,6 +89,10 @@ EOF
 fi
 chown root:"$APP_USER" "$ENV_FILE"
 chmod 640 "$ENV_FILE"
+if [ -n "${BACKUP_BUCKET:-}" ]; then
+    sed -i '/^BACKUP_BUCKET=/d' "$ENV_FILE"
+    echo "BACKUP_BUCKET=$BACKUP_BUCKET" >> "$ENV_FILE"
+fi
 
 echo "== python virtualenv"
 [ -x "$APP_HOME/venv/bin/python" ] || sudo -u "$APP_USER" python3 -m venv "$APP_HOME/venv"
@@ -122,8 +125,105 @@ ReadWritePaths=$APP_HOME/media $APP_HOME/uploads $APP_HOME/cache $APP_HOME/state
 [Install]
 WantedBy=multi-user.target
 EOF
+echo "== scheduled jobs (replace the old server's crontab)"
+# Run any manage.py command as the app user with the production environment:
+#   sudo flightloggin-manage shell
+cat > /usr/local/bin/flightloggin-manage <<EOF
+#!/bin/bash
+set -e
+if [ "\$(id -un)" != "$APP_USER" ]; then
+    exec runuser -u $APP_USER -- "\$0" "\$@"
+fi
+set -a; . $ENV_FILE; set +a
+export MPLCONFIGDIR=$APP_HOME/cache/matplotlib
+cd $APP_HOME/app
+exec $APP_HOME/venv/bin/python manage.py "\$@"
+EOF
+chmod 755 /usr/local/bin/flightloggin-manage
+
+# Nightly database dump, kept locally (3 newest) and copied to Cloud Storage
+# when BACKUP_BUCKET is set. The bucket's lifecycle rule prunes old copies.
+install -d -o root -g root -m 700 /var/backups/flightloggin
+cat > /usr/local/sbin/flightloggin-backup <<EOF
+#!/bin/bash
+set -euo pipefail
+set -a; . $ENV_FILE; set +a
+DIR=/var/backups/flightloggin
+OUT=\$DIR/\$(hostname)-$DB_NAME-\$(date +%F).dump
+runuser -u postgres -- pg_dump --format=custom --compress=zstd:3 $DB_NAME > "\$OUT.tmp"
+mv "\$OUT.tmp" "\$OUT"
+ls -1t "\$DIR"/*-$DB_NAME-*.dump | tail -n +4 | xargs -r rm -f
+echo "dumped \$(du -h "\$OUT" | cut -f1) to \$OUT"
+if [ -n "\${BACKUP_BUCKET:-}" ]; then
+    gcloud storage cp --quiet "\$OUT" "gs://\$BACKUP_BUCKET/db/"
+    gcloud storage rsync --recursive --quiet $APP_HOME/uploads "gs://\$BACKUP_BUCKET/uploads"
+    echo "copied to gs://\$BACKUP_BUCKET"
+fi
+EOF
+chmod 700 /usr/local/sbin/flightloggin-backup
+
+# Emails the admins the failed unit's log (see main/management/commands/notify_failure.py)
+cat > /etc/systemd/system/flightloggin-notify-failure@.service <<'EOF'
+[Unit]
+Description=Email the admins that %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'journalctl -u %i -n 60 --no-pager | /usr/local/bin/flightloggin-manage notify_failure %i'
+EOF
+
+# job name | OnCalendar | command
+# Times are in America/Chicago because Django sets the process timezone from
+# settings.TIME_ZONE, and the code uses datetime.date.today() to decide whose
+# logbook changed "today". (The old crontab ran on Pacific time, so its 23:50
+# daily backup actually ran at 01:50 the next day and missed most edits.)
+JOBS="
+calc-stats|*-*-* 00/3:01|/usr/local/bin/flightloggin-manage calc_stats
+backup-email-daily|*-*-* 23:50|/usr/local/bin/flightloggin-manage email_backup --daily
+backup-email-weekly|*-*-01,07,14,21 04:30|/usr/local/bin/flightloggin-manage email_backup --weekly
+backup-email-biweekly|*-*-01,14 03:30|/usr/local/bin/flightloggin-manage email_backup --biweekly
+backup-email-monthly|*-*-01 05:30|/usr/local/bin/flightloggin-manage email_backup --monthly
+clear-sessions|Sun *-*-* 04:10|/usr/local/bin/flightloggin-manage clearsessions
+db-backup|*-*-* 02:15|/usr/local/sbin/flightloggin-backup
+"
+echo "$JOBS" | while IFS='|' read -r name when cmd; do
+    [ -n "$name" ] || continue
+    cat > "/etc/systemd/system/flightloggin-$name.service" <<EOF
+[Unit]
+Description=FlightLoggin' $name
+After=postgresql.service
+OnFailure=flightloggin-notify-failure@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=$cmd
+Nice=10
+EOF
+    cat > "/etc/systemd/system/flightloggin-$name.timer" <<EOF
+[Unit]
+Description=FlightLoggin' $name
+
+[Timer]
+OnCalendar=$when America/Chicago
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
+EOF
+done
+# db-backup should still run if the VM was down at 02:15
+sed -i 's/^RandomizedDelaySec=60$/RandomizedDelaySec=60\nPersistent=true/' \
+    /etc/systemd/system/flightloggin-db-backup.timer
+
 systemctl daemon-reload
 systemctl enable flightloggin >/dev/null
+# Timers only run once the real site is served from here, so a test VM
+# doesn't email users or overwrite stats. Turn them on with ENABLE_JOBS=1.
+for t in /etc/systemd/system/flightloggin-*.timer; do
+    if [ "${ENABLE_JOBS:-0}" = 1 ] || [ "$(basename "$t")" = flightloggin-db-backup.timer ]; then
+        systemctl enable --now "$(basename "$t")" >/dev/null
+    fi
+done
 
 echo "== caddy"
 if [ -n "$SITES" ]; then

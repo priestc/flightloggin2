@@ -1,6 +1,6 @@
 import datetime
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from django.contrib.auth.models import User
 
@@ -47,6 +47,10 @@ class Command(BaseCommand):
             records = UsersToday.objects.filter(date__gte=today)
             users = User.objects.filter(profile__backup_freq=4,
                                         userstoday__date=today)
+
+        else:
+            raise CommandError("Pick a schedule: --daily, --weekly, "
+                               "--biweekly or --monthly")
         
         print("** %s ** - %s" % (schedule.upper(), datetime.datetime.now()))
         print("%s emails to send" % users.count())
@@ -54,17 +58,20 @@ class Command(BaseCommand):
                 User.objects.filter(userstoday__in=records).distinct().count())
         
         start = datetime.datetime.now()
+        failures = 0
         for user in users:
             try:
-                em = EmailBackup(user, auto=True)
+                result = EmailBackup(user, auto=True).send()
             except Exception as e:
-                ## do not raise exception of a single user's email can't be made,
-                ## instead print the error message to the log
-                print("ERROR: %s - %s" % (self.user, e))
-            
+                ## one user's bad address or data shouldn't stop everyone
+                ## else's backup; log it and carry on
+                failures += 1
+                print("ERROR: %s - %s" % (user, e))
             else:
-                result = em.send()
                 print("%s [%s]" % (user.username, result))
         
         print("\n=====\ntotal processing time: %s" % \
                                 (datetime.datetime.now() - start))
+        if failures:
+            # non-zero exit so the systemd timer's failure alert fires
+            raise CommandError("%s backup email(s) failed" % failures)

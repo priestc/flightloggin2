@@ -22,6 +22,9 @@
         <script src='{% static 'bootstrap/js/bootstrap.js' %}'></script>
     </head>
     <body>
+    {% if READ_ONLY_MESSAGE %}
+    <div style="background: #fff3cd; color: #664d03; border-bottom: 1px solid #ffda6a; padding: 8px; text-align: center">{{ READ_ONLY_MESSAGE }}</div>
+    {% endif %}
         <div class="container-narrow">
 
             <div class="masthead">
