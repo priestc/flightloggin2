@@ -30,10 +30,10 @@ the new server, or change the upload lines in `/usr/local/sbin/flightloggin-back
 Below, OLD is the current server's ssh alias (see `PROD_HOST` in
 `deploy/config.sh`) and NEW is the new one's.
 
-1. **A day ahead: lower the DNS TTL.** DNS is hosted at Namecheap (free
-   BasicDNS): Domain List → flightlogg.in → Advanced DNS. Set the TTL of
-   the `@` A record to 1 min. Otherwise some visitors keep going to OLD for
-   as long as the old TTL.
+1. **A day ahead: lower the DNS TTL.** flightlogg.in's DNS is in AWS
+   Route 53 (Hosted zones → flightlogg.in). Set the TTL of the `flightlogg.in`
+   A record to 60 seconds. Otherwise some visitors keep going to OLD for as
+   long as the old TTL.
 
 2. **Check.** Changes nothing.
    ```
@@ -70,8 +70,8 @@ Below, OLD is the current server's ssh alias (see `PROD_HOST` in
       count, every sequence, and a hash of every row of the user-data tables.
       **If anything differs it stops**, and NEW doesn't go live.
    5. Turns on NEW's scheduled jobs (backup emails, stats, nightly dump).
-   6. Tells you the IP to put in the `@` A record (Namecheap → Advanced DNS),
-      waits until Namecheap's nameservers, Google and Cloudflare DNS all
+   6. Tells you the IP to put in the `flightlogg.in` A record (Route 53),
+      waits until Route 53's own nameservers, Google and Cloudflare DNS all
       return it, and checks the site loads. `cutover --no-dns` stops before
       this step; run `deploy/migrate.sh dns OLD NEW` once you've changed it.
 
