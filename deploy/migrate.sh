@@ -47,7 +47,7 @@ elapsed() { local s=$(( $(date +%s) - $1 )); printf '%dm%02ds' $((s / 60)) $((s 
 
 host_ip() {
     local name
-    name=$(ssh -G "$1" | awk '$1 == "hostname" {print $2}')
+    name=$(ssh -G "$1" 2>/dev/null | awk '$1 == "hostname" {print $2}')
     if [[ $name =~ ^[0-9.]+$ ]]; then echo "$name"; else dig +short "$name" A | tail -1; fi
 }
 test_host() { local ip; ip=$(host_ip "$1"); echo "${ip//./-}.sslip.io"; }
