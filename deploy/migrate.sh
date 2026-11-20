@@ -6,7 +6,9 @@
 #   deploy/migrate.sh check    OLD NEW   look before you leap; changes nothing
 #   deploy/migrate.sh prepare  OLD NEW   build NEW from a live copy; site stays up
 #   deploy/migrate.sh sync     OLD NEW   re-copy the data to NEW (a timed rehearsal)
-#   deploy/migrate.sh cutover  OLD NEW   pause edits, final copy, verify, move DNS
+#   deploy/migrate.sh cutover  OLD NEW [--no-dns]
+#                                        pause edits, final copy, verify, move DNS
+#   deploy/migrate.sh dns      OLD NEW   (after cutover --no-dns) wait for DNS to move
 #   deploy/migrate.sh abort    OLD       undo cutover's pause (only before DNS moves)
 #   deploy/migrate.sh finish   OLD       after DNS has moved: shut OLD's app down
 #   deploy/migrate.sh status   HOST...
@@ -33,6 +35,7 @@ warn() { printf '\033[33mWARNING: %s\033[0m\n' "$*" >&2; }
 die() { printf '\033[31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 confirm() {
     local a
+    if [ "${MIGRATE_ASSUME_YES:-}" = 1 ]; then echo "$1 (MIGRATE_ASSUME_YES=1)"; return; fi
     read -r -p "$1 Type yes to continue: " a </dev/tty
     [ "$a" = yes ] || die "stopped; nothing more was changed"
 }
@@ -318,15 +321,27 @@ EOF
     bold "point DNS at $new"
     cat <<EOF
 $new now has every flight, and edits on $old have been paused for $(elapsed "$pause_start").
-In your DNS provider (Route 53), change the A record for $FIRST_DOMAIN to:
+At your DNS provider, change the A record for $FIRST_DOMAIN to:
 
     $new_ip
 
 (www is a CNAME of it, so it follows.) Until DNS moves, visitors still see
 $old with the "moving" banner, and can read but not edit.
 EOF
+    if [ "${4:-}" = --no-dns ]; then
+        echo
+        echo "Stopping here (--no-dns). After changing DNS: deploy/migrate.sh dns $old $new"
+        echo "To back out instead:     deploy/migrate.sh abort $old"
+        return
+    fi
     read -r -p "Press Enter once you've saved the DNS change..." _ </dev/tty
-    bold "waiting for DNS"
+    cmd_dns dns "$old" "$new"
+}
+
+cmd_dns() {
+    need_args dns "$@"; local old=$2 new=$3 new_ip ns
+    new_ip=$(host_ip "$new"); ns=$(authoritative_ns)
+    bold "waiting for DNS to point $FIRST_DOMAIN at $new_ip"
     for r in "$ns" 8.8.8.8 1.1.1.1; do
         until [ "$(resolve "$FIRST_DOMAIN" "$r")" = "$new_ip" ]; do
             printf '  %s still says %s\n' "$r" "$(resolve "$FIRST_DOMAIN" "$r")"; sleep 10
@@ -337,8 +352,7 @@ EOF
 
     bold "done"
     cat <<EOF
-Edits were paused for $(elapsed "$pause_start"). $old stays read-only for anyone
-whose DNS is still cached.
+$new is live. $old stays read-only for anyone whose DNS is still cached.
   1. Set PROD_HOST="$new" in deploy/config.sh and commit it.
   2. In a day or so: deploy/migrate.sh finish $old
 EOF
@@ -390,8 +404,8 @@ EOF
     done
 }
 
-[ "$#" -ge 1 ] || { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[ "$#" -ge 1 ] || { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 case "$1" in
-    check|prepare|sync|cutover|abort|finish|status) "cmd_$1" "$@" ;;
+    check|prepare|sync|cutover|dns|abort|finish|status) "cmd_$1" "$@" ;;
     *) die "unknown command: $1" ;;
 esac
