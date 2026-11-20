@@ -17,7 +17,7 @@
 # servers where your user can sudo without a password. OLD must have been set
 # up by deploy/provision.sh; NEW can be a fresh, empty VM.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 . deploy/config.sh
 
 APP_HOME=/srv/flightloggin
@@ -403,6 +403,9 @@ echo "last dump:  \$(ls -1t /var/backups/flightloggin/*.dump 2>/dev/null | head 
 EOF
     done
 }
+
+# when sourced (by deploy/cutover-from-do.sh) just define the functions
+[ "${BASH_SOURCE[0]}" = "$0" ] || return 0
 
 [ "$#" -ge 1 ] || { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 case "$1" in
