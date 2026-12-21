@@ -1,7 +1,4 @@
-import random
-
 from django.conf import settings
-from style.constants import GOOGLE_ADS, WIKI_ADS
 from profile.models import Profile
 from django.contrib.sites.models import Site
 
@@ -59,18 +56,15 @@ def site_url(request):
     url = Site.objects.get_current()
     return {"SITE_URL": url, "GOOGLE_MAPS_KEY": gmk}
 
-def proper_ad(request):
+def style_and_ads(request):
     u = getattr(request, "display_user", None) or request.user
     style = Profile.get_for_user(u).style
-    
-    if True: #random.choice([True] * 20 + [False]):
-        ad_text = GOOGLE_ADS[style]
-    else:
-        ad_text = WIKI_ADS[style]
-    
-    #######
-    
-    # path of this style's directory inside the static files
-    CSS_URL = "css/style-%s" % style
 
-    return {"proper_ad": ad_text, 'CSS_URL': CSS_URL}
+    # path of this style's directory inside the static files
+    ret = {'CSS_URL': "css/style-%s" % style}
+
+    # Google AdSense auto ads, for visitors who aren't logged in
+    if settings.ADSENSE_CLIENT and not request.user.is_authenticated:
+        ret['ADSENSE_CLIENT'] = settings.ADSENSE_CLIENT
+
+    return ret

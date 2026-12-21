@@ -172,7 +172,7 @@ TEMPLATES = [
                 'django.template.context_processors.media',
                 'django.contrib.messages.context_processors.messages',
                 'main.context_processors.user_label',
-                'main.context_processors.proper_ad',
+                'main.context_processors.style_and_ads',
                 'main.context_processors.old_browser',
                 'main.context_processors.figure_navbar',
                 'main.context_processors.site_url',
@@ -196,6 +196,10 @@ LOGIN_REDIRECT_URL = '/logbook'
 # https://flightlogg.in/login/google/callback/ (and the www. one)
 GOOGLE_OAUTH_CLIENT_ID = env('GOOGLE_OAUTH_CLIENT_ID', '')
 GOOGLE_OAUTH_CLIENT_SECRET = env('GOOGLE_OAUTH_CLIENT_SECRET', '')
+
+# Google AdSense publisher id ("ca-pub-..."). Auto ads are shown to visitors
+# who aren't logged in, and /ads.txt is served from it. Empty turns ads off.
+ADSENSE_CLIENT = env('ADSENSE_CLIENT', 'ca-pub-7210120729072266')
 
 ###############################################################################
 # Cache

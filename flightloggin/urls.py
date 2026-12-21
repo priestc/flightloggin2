@@ -59,6 +59,7 @@ urlpatterns = [
     re_path(r'^sitemap-(?P<section>.+)\.xml$', sitemap_views.sitemap,
             {'sitemaps': sitemaps}, name='sitemap-section'),
     re_path(r'^robots\.txt$', main_views.robots),
+    re_path(r'^ads\.txt$', main_views.ads_txt),
 
     re_path(r'^$', RedirectView.as_view(url='/landingpage'), name="root"),
 

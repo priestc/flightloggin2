@@ -1,5 +1,6 @@
 from django.contrib.auth import logout
-from django.http import HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
+from django.conf import settings
+from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.views.decorators.cache import never_cache
 from django.urls import reverse
 
@@ -41,6 +42,14 @@ def is_alive(request):
 def robots(request):
     return HttpResponse("""User-agent: *
 Disallow: /kml/""", content_type='text-plain')
+
+def ads_txt(request):
+    """ Authorizes Google to sell ads on this site. """
+    if not settings.ADSENSE_CLIENT:
+        raise Http404
+    pub = settings.ADSENSE_CLIENT.replace('ca-', '', 1)
+    return HttpResponse("google.com, %s, DIRECT, f08c47fec0942fa0\n" % pub,
+                        content_type='text/plain')
 
 def remove_html_redirection(request):
     """

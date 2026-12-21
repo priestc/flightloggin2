@@ -20,6 +20,10 @@
         <script type="text/javascript" src="{% static "js/master.js" %}"></script>
         {% block javascript %}{% endblock %}
 
+        {% block ads %}{% if ADSENSE_CLIENT %}
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ADSENSE_CLIENT }}" crossorigin="anonymous"></script>
+        {% endif %}{% endblock %}
+
         <title>{% block title %}{% endblock %} - FlightLogg.in - Electronic Pilot Logbook</title>
     </head>
 
@@ -87,10 +91,6 @@
 
             {% block no_canvas %}
             <div id="canvas" class="">
-                <div style="text-align: center; margin: auto auto 10px">
-                {# from the ad context processor #}
-                {{ proper_ad|safe }}
-                </div>
                 {% block canvas %}{% endblock %}
             </div>
             {% endblock %}

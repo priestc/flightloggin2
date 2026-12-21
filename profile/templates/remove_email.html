@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 
+{# no ads on pages without content (AdSense policy) #}
+{% block ads %}{% endblock %}
+
 {% block title %}Change Email{% endblock %}
 
 {% block canvas %}
