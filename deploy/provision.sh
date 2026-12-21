@@ -85,6 +85,9 @@ BASE_MAP_PATH=$APP_HOME/states
 # EMAIL_HOST_USER=
 # EMAIL_HOST_PASSWORD=
 # SENTRY_DSN=
+# "Log in with Google" (hidden until both are set):
+# GOOGLE_OAUTH_CLIENT_ID=
+# GOOGLE_OAUTH_CLIENT_SECRET=
 EOF
 fi
 chown root:"$APP_USER" "$ENV_FILE"

@@ -139,6 +139,11 @@
                     </ul>
                     {% endif %}
                     <br><a href="#reset" data-dismiss="modal" data-toggle="modal">Reset Password</a><br>
+                    {% if google_login_enabled %}
+                    <hr>
+                    <a href="{% url 'google_login' %}" class="btn btn-block">Log in with Google</a>
+                    <p class="muted" style="margin-top: 6px; font-size: 12px">Logs you in to the account that uses your Google email address.</p>
+                    {% endif %}
                 </div>
                 <div class="modal-footer">
                     <a href="#" data-dismiss="modal" class="btn">Close</a>

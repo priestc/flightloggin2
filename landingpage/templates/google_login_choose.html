@@ -1,0 +1,21 @@
+{% extends "password_reset_base.html" %}
+
+{% block title %}Choose an account{% endblock %}
+
+{% block content %}
+    <h3>Choose an account</h3>
+    <p>More than one FlightLoggin' account uses <strong>{{ email }}</strong>.
+       Which one do you want to log in to?</p>
+    <form method="post">{% csrf_token %}
+        <table class="table">
+        {% for account in accounts %}
+            <tr>
+                <td><strong>{{ account.username }}</strong></td>
+                <td class="muted">{% if account.last_login %}last logged in {{ account.last_login|date:"M j, Y" }}{% else %}never logged in{% endif %}</td>
+                <td><button type="submit" name="user_id" value="{{ account.pk }}" class="btn btn-primary">Log in</button></td>
+            </tr>
+        {% endfor %}
+        </table>
+    </form>
+    <p><a href="/">Cancel</a></p>
+{% endblock %}

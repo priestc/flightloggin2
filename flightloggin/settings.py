@@ -190,6 +190,12 @@ AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
 LOGIN_URL = '/'
 LOGIN_REDIRECT_URL = '/logbook'
 
+# "Log in with Google" (landingpage/google_login.py); the button is hidden
+# unless both are set. Authorized redirect URIs on the Google OAuth client:
+# https://flightlogg.in/login/google/callback/ (and the www. one)
+GOOGLE_OAUTH_CLIENT_ID = env('GOOGLE_OAUTH_CLIENT_ID', '')
+GOOGLE_OAUTH_CLIENT_SECRET = env('GOOGLE_OAUTH_CLIENT_SECRET', '')
+
 ###############################################################################
 # Cache
 

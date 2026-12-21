@@ -1,11 +1,14 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, re_path
 
-from . import views
+from . import google_login, views
 
 urlpatterns = [
     re_path(r'^$', views.landingpage, name="landingpage"),
     re_path(r'^new_login$', views.new_login, name='new_login'),
+    path('login/google/', google_login.google_login, name='google_login'),
+    path('login/google/callback/', google_login.google_callback, name='google_login_callback'),
+    path('login/google/choose/', google_login.google_choose, name='google_login_choose'),
     re_path(r'^reset_password$', views.reset_password, name='reset_password'),
     path('reset/<uidb64>/<token>/',
          auth_views.PasswordResetConfirmView.as_view(

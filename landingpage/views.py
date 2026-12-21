@@ -15,10 +15,12 @@ from profile.models import Profile
 from site_stats.models import StatDB
 from main import throttle
 from .forms import RegistrationForm
+from . import google_login
 
 def landingpage(request):
 
     stats = StatDB.objects.latest()
+    google_login_enabled = google_login.enabled()
 
     if request.user.is_authenticated:
         url = reverse('logbook', args=[request.user.username])
