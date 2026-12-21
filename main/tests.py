@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
+from django.urls import reverse
 
 AD_SCRIPT = 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-123'
 
@@ -12,6 +13,12 @@ class AdsTest(TestCase):
         response = self.client.get('/privacy_policy')
         self.assertContains(response, AD_SCRIPT)
         self.assertNotContains(response, 'http://pagead2')
+
+    def test_ads_on_landing_page(self):
+        from django.utils import timezone
+        from site_stats.models import StatDB
+        StatDB.objects.create(dt=timezone.now())
+        self.assertContains(self.client.get(reverse('landingpage')), AD_SCRIPT)
 
     def test_no_ads_when_logged_in(self):
         user = User.objects.create_user('pilot', 'pilot@example.com', 'pw')
