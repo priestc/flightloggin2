@@ -1,0 +1,23 @@
+{% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% if form.guest_name %}
+<dl class="field"><dt><label for="{{ form.guest_name.id_for_label }}">Your name:</label></dt>
+    <dd>{{ form.guest_name }} <span class="hint">You're posting as a guest. Guests can't include links. <a href="{% url 'landingpage' %}">Log in</a></span>{{ form.guest_name.errors }}</dd></dl>
+{# bots fill in every field; people never see this one #}
+<div class="hp" aria-hidden="true"><label>{{ form.website.label }} {{ form.website }}</label></div>
+{% endif %}
+{% if form.subject %}
+<dl class="field"><dt><label for="{{ form.subject.id_for_label }}">Subject:</label></dt>
+    <dd>{{ form.subject }}{{ form.subject.errors }}</dd></dl>
+{% endif %}
+<div class="bbcode-toolbar">
+    <button type="button" data-tag="b"><b>B</b></button>
+    <button type="button" data-tag="i"><i>i</i></button>
+    <button type="button" data-tag="u"><u>u</u></button>
+    <button type="button" data-tag="s"><s>s</s></button>
+    <button type="button" data-tag="quote">Quote</button>
+    <button type="button" data-tag="code">Code</button>
+    <button type="button" data-tag="list">List</button>
+    {% if not form.guest_name %}<button type="button" data-tag="url">URL</button>{% endif %}
+</div>
+{{ form.body }}{{ form.body.errors }}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block javascript %}
+    <link rel="stylesheet" type="text/css" href="{% static 'forum/forum.css' %}">
+    {% block forum_head %}{% endblock %}
+{% endblock %}
+
+{% block canvas %}
+<div class="phpbb">
+    <div class="board-header">
+        <h1><a href="{% url 'forum:index' %}">FlightLoggin' Forum</a></h1>
+        <p>Talk with other pilots about flying, training, and FlightLoggin'.</p>
+    </div>
+
+    <div class="navbar-crumbs">
+        <a href="{% url 'forum:index' %}">Board index</a>
+        {% if forum %} &rsaquo; {{ forum.category.name }} &rsaquo; <a href="{{ forum.get_absolute_url }}">{{ forum.name }}</a>{% endif %}
+        {% if topic %} &rsaquo; <a href="{{ topic.get_absolute_url }}">{{ topic.subject }}</a>{% endif %}
+        <span class="crumb-right">
+            {% if user.is_authenticated %}Logged in as <strong>{{ user.username }}</strong>{% else %}You are posting as a guest &middot; <a href="{% url 'landingpage' %}">Log in or register</a>{% endif %}
+        </span>
+    </div>
+
+    {% if messages %}
+    <ul class="forum-messages">
+        {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block forum_content %}{% endblock %}
+</div>
+{% endblock %}

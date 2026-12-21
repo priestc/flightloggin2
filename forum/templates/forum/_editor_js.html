@@ -1,0 +1,17 @@
+<script>
+$(function () {
+    // wrap the selected text in the message box with a BBCode tag
+    $(document).on('click', '.bbcode-toolbar button', function () {
+        var tag = $(this).data('tag'), box = document.getElementById('post-body');
+        if (!box) return;
+        var start = box.selectionStart, end = box.selectionEnd, text = box.value;
+        var inner = text.substring(start, end);
+        if (tag === 'list') inner = '\n[*]' + (inner || '') + '\n';
+        var open = '[' + tag + ']', close = '[/' + tag + ']';
+        box.value = text.substring(0, start) + open + inner + close + text.substring(end);
+        box.focus();
+        box.selectionStart = start + open.length;
+        box.selectionEnd = start + open.length + inner.length;
+    });
+});
+</script>

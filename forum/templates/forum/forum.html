@@ -1,0 +1,52 @@
+{% extends "forum/base.html" %}
+{% block title %}{{ forum.name }} - Forum{% endblock %}
+
+{% block forum_content %}
+<h2 class="forum-title">{{ forum.name }}</h2>
+{% if forum.description %}<p class="forumdesc">{{ forum.description }}</p>{% endif %}
+
+<div class="action-bar">
+    {% if can_start_topic %}<a class="button" href="{% url 'forum:new_topic' forum.pk %}">New Topic</a>{% endif %}
+    {% include "forum/_pagination.html" %}
+</div>
+
+<table class="forumtable">
+    <thead>
+        <tr>
+            <th class="col-main">Topics</th>
+            <th class="col-num">Replies</th>
+            <th class="col-num">Views</th>
+            <th class="col-last">Last post</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for t in page %}
+        <tr class="{% cycle 'row1' 'row2' %}{% if t.is_sticky %} sticky{% endif %}">
+            <td class="col-main">
+                <span class="topic-icon{% if t.is_locked %} locked{% elif t.is_sticky %} sticky{% endif %}"></span>
+                {% if t.is_sticky %}<span class="label">Sticky:</span>{% endif %}
+                <a href="{{ t.get_absolute_url }}" class="topictitle">{{ t.subject }}</a>
+                {% if t.is_locked %}<span class="label locked">Locked</span>{% endif %}
+                <br><span class="topic-by">by <span class="{% if t.author %}username{% else %}guestname{% endif %}">{{ t.author_name }}</span> &raquo; {{ t.created|date:"M j, Y g:i a" }}</span>
+            </td>
+            <td class="col-num">{{ t.reply_count }}</td>
+            <td class="col-num">{{ t.view_count }}</td>
+            <td class="col-last">
+                {% if t.last_post %}
+                by <span class="{% if t.last_post.author %}username{% else %}guestname{% endif %}">{{ t.last_post.author_name }}</span>
+                <a href="{{ t.last_post.get_absolute_url }}" title="Go to last post">&raquo;</a><br>
+                <span class="date">{{ t.last_post.created|date:"M j, Y g:i a" }}</span>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr class="row1"><td colspan="4" class="empty">There are no topics in this forum yet.{% if can_start_topic %} <a href="{% url 'forum:new_topic' forum.pk %}">Start the first one!</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<div class="action-bar">
+    {% if can_start_topic %}<a class="button" href="{% url 'forum:new_topic' forum.pk %}">New Topic</a>{% endif %}
+    {% include "forum/_pagination.html" %}
+</div>
+{% endblock %}

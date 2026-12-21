@@ -134,6 +134,7 @@ INSTALLED_APPS = [
     'style',
     'landingpage',
     'badges',
+    'forum',
 
     'dj_pagination',
     'django_gravatar',

@@ -1,0 +1,7 @@
+{% if post %}
+    <a href="{{ post.get_absolute_url }}" class="lastpost-subject">{{ post.topic.subject|truncatechars:30 }}</a><br>
+    by <span class="{% if post.author %}username{% else %}guestname{% endif %}">{{ post.author_name }}</span><br>
+    <span class="date">{{ post.created|date:"M j, Y g:i a" }}</span>
+{% else %}
+    <span class="date">No posts</span>
+{% endif %}

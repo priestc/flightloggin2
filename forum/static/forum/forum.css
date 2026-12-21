@@ -1,0 +1,130 @@
+/* phpBB-style board. Scoped under .phpbb so it doesn't touch the rest of the site. */
+
+.phpbb { font-family: Verdana, Helvetica, Arial, sans-serif; font-size: 12px; color: #333; text-align: left; }
+.phpbb a { color: #105289; text-decoration: none; }
+.phpbb a:hover { color: #d31141; text-decoration: underline; }
+
+.phpbb .board-header {
+    background: linear-gradient(to bottom, #6aceff 0%, #0076b1 2px, #12a3eb 92px, #12a3eb 100%);
+    color: #fff; border-radius: 7px; padding: 10px 14px; margin-bottom: 4px;
+}
+.phpbb .board-header h1 { margin: 0; font-family: "Trebuchet MS", Arial, sans-serif; font-size: 22px; }
+.phpbb .board-header h1 a { color: #fff; }
+.phpbb .board-header p { margin: 4px 0 0; font-size: 12px; }
+
+.phpbb .navbar-crumbs {
+    background: #cadceb; border-radius: 7px; padding: 6px 10px; margin-bottom: 8px; overflow: hidden;
+}
+.phpbb .navbar-crumbs .crumb-right { float: right; }
+
+.phpbb .forum-title { font-family: "Trebuchet MS", Arial, sans-serif; font-size: 18px; color: #105289; margin: 10px 0 4px; }
+.phpbb .forumdesc { color: #555; font-size: 11px; }
+
+/* tables (board index and topic lists) */
+.phpbb .forumtable { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 10px;
+    border-radius: 7px; overflow: hidden; background: #0076b1; padding: 0 4px 4px; }
+.phpbb .forumtable th {
+    color: #fff; text-transform: uppercase; font-size: 11px; font-family: Arial, sans-serif;
+    padding: 6px 6px 4px; text-align: left; background: transparent;
+}
+.phpbb .forumtable td, .phpbb .board-header, .phpbb .post, .phpbb .panel { text-align: left; }
+.phpbb .forumtable td { padding: 6px; border-top: 1px solid #fff; vertical-align: middle; }
+.phpbb .forumtable .row1 td { background: #ecf3f7; }
+.phpbb .forumtable .row2 td { background: #e1ebf2; }
+.phpbb .forumtable tr.sticky td { background: #f9f4d8; }
+.phpbb .forumtable .col-num { width: 70px; text-align: center; font-size: 13px; }
+.phpbb .forumtable .col-last { width: 210px; font-size: 11px; }
+.phpbb .forumtable th.col-num { text-align: center; }
+.phpbb .forumtable .empty { text-align: center; padding: 16px; }
+.phpbb .forumtable.stats td { font-size: 12px; }
+.phpbb .forumtitle, .phpbb .topictitle { font-weight: bold; font-size: 13px; font-family: "Trebuchet MS", Arial, sans-serif; }
+.phpbb .topic-by, .phpbb .date { color: #666; font-size: 11px; }
+
+.phpbb .forum-icon, .phpbb .topic-icon {
+    float: left; width: 26px; height: 26px; margin: 2px 8px 0 0; border-radius: 50%;
+    background: #b6c8d6; box-shadow: inset 0 0 0 3px #ecf3f7;
+}
+.phpbb .forum-icon.has-posts, .phpbb .topic-icon { background: #4c9ed9; }
+.phpbb .topic-icon.sticky { background: #e8a01b; }
+.phpbb .topic-icon.locked { background: #a33; }
+
+.phpbb .label { font-weight: bold; color: #b8860b; }
+.phpbb .label.locked { color: #a33; font-size: 11px; }
+.phpbb .username { color: #105289; font-weight: bold; }
+.phpbb .guestname { color: #666; font-style: italic; font-weight: bold; }
+
+/* buttons and pagination */
+.phpbb .action-bar { overflow: hidden; margin: 6px 0; }
+.phpbb .button, .phpbb .button1, .phpbb .button2 {
+    display: inline-block; padding: 4px 10px; border: 1px solid #c7c3bf; border-radius: 4px;
+    background: linear-gradient(#fff, #e9e9e9); color: #d31141; font-weight: bold; font-size: 12px;
+    cursor: pointer; font-family: inherit;
+}
+.phpbb .button1 { color: #105289; }
+.phpbb .button.disabled { color: #999; cursor: default; }
+.phpbb .button:hover, .phpbb .button1:hover, .phpbb .button2:hover { border-color: #0a8ed0; text-decoration: none; }
+.phpbb .pagination { float: right; font-size: 11px; }
+.phpbb .pagination a, .phpbb .pagination .current {
+    display: inline-block; padding: 1px 6px; margin-left: 2px; border: 1px solid #b4bac0; border-radius: 2px; background: #ecedee;
+}
+.phpbb .pagination .current { background: #4692bf; border-color: #4692bf; color: #fff; }
+
+/* posts */
+.phpbb .post { border-radius: 7px; padding: 6px 10px; margin-bottom: 4px; overflow: hidden; }
+.phpbb .post.bg1 { background: #ecf3f7; }
+.phpbb .post.bg2 { background: #e1ebf2; }
+.phpbb .postprofile {
+    float: left; width: 150px; min-height: 80px; border-right: 1px solid #fff; padding-right: 8px; font-size: 11px; color: #666;
+}
+.phpbb .postprofile .username, .phpbb .postprofile .guestname { font-size: 13px; margin: 4px 0 2px; }
+.phpbb .postprofile .rank { margin-bottom: 4px; }
+.phpbb .postprofile dl { margin: 0; }
+.phpbb .postprofile dt { float: left; clear: left; font-weight: bold; margin-right: 4px; }
+.phpbb .postprofile dd { margin: 0; }
+.phpbb .postprofile .avatar img { border-radius: 4px; }
+.phpbb .postbody { margin-left: 170px; }
+.phpbb .postbody.full { margin-left: 0; }
+.phpbb .post-head { border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 6px; overflow: hidden; }
+.phpbb .post-link { font-weight: bold; font-family: "Trebuchet MS", Arial, sans-serif; font-size: 14px; }
+.phpbb .post-date { color: #666; font-size: 11px; }
+.phpbb .post-buttons { float: right; font-size: 11px; }
+.phpbb .post-buttons a, .phpbb .linkbutton { margin-left: 6px; }
+.phpbb .linkbutton { background: none; border: 0; padding: 0; color: #105289; cursor: pointer; font: inherit; }
+.phpbb .linkbutton:hover { color: #d31141; text-decoration: underline; }
+.phpbb form.inline { display: inline; }
+.phpbb .content { font-family: "Lucida Grande", "Trebuchet MS", Verdana, sans-serif; font-size: 13px; line-height: 1.45; color: #333; overflow-wrap: anywhere; }
+.phpbb .content blockquote {
+    background: #ebeadd; border: 1px solid #dbdbce; margin: 8px 1px 8px 20px; padding: 5px; font-size: 12px;
+}
+.phpbb .content blockquote blockquote { background: #fafaf9; }
+.phpbb .content cite { display: block; font-style: normal; font-weight: bold; font-size: 11px; }
+.phpbb .content pre.bbcode-code {
+    background: #fafafa; border: 1px solid #c9d2d8; padding: 5px; font-family: Monaco, "Courier New", monospace;
+    font-size: 12px; overflow: auto; max-height: 300px; white-space: pre;
+}
+.phpbb .notice { font-size: 11px; color: #666; border-top: 1px dashed #ccc; margin-top: 8px; padding-top: 4px; }
+.phpbb .notice.ip { border: 0; margin-top: 2px; }
+
+/* posting forms */
+.phpbb .panel { background: #cadceb; border-radius: 7px; padding: 8px 12px; margin: 8px 0; }
+.phpbb .panel h3 { margin: 0 0 6px; font-family: "Trebuchet MS", Arial, sans-serif; color: #115098; font-size: 14px; }
+.phpbb .field { overflow: hidden; margin: 0 0 6px; }
+.phpbb .field dt { float: left; width: 90px; font-weight: bold; padding-top: 4px; }
+.phpbb .field dd { margin-left: 100px; }
+.phpbb .field input[type=text] { width: 60%; padding: 3px; }
+.phpbb textarea { width: 98%; font-family: Verdana, sans-serif; font-size: 13px; padding: 4px; }
+.phpbb .bbcode-toolbar { margin: 4px 0; }
+.phpbb .bbcode-toolbar button { font-size: 11px; padding: 2px 6px; min-width: 24px; cursor: pointer; }
+.phpbb .submit-buttons { text-align: center; margin: 8px 0 2px; }
+.phpbb .hint { color: #555; font-size: 11px; }
+.phpbb .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.phpbb .errorlist { color: #bc2a4d; margin: 4px 0; padding-left: 16px; font-weight: bold; }
+.phpbb .forum-messages { list-style: none; padding: 0; margin: 0 0 8px; }
+.phpbb .forum-messages li { padding: 6px 10px; border-radius: 5px; background: #d9f0d4; margin-bottom: 4px; }
+.phpbb .forum-messages li.error { background: #f6d8d8; color: #8a1f1f; }
+.phpbb .review-title { font-family: "Trebuchet MS", Arial, sans-serif; color: #105289; }
+.phpbb .modtools button { font-size: 11px; }
+
+/* the site stylesheet centres everything inside #canvas */
+#canvas .phpbb .forumtable td.col-main, #canvas .phpbb .forumtable td.col-last,
+#canvas .phpbb .forumtable th.col-main, #canvas .phpbb .board-header h1 { text-align: left; }

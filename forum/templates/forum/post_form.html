@@ -1,0 +1,40 @@
+{% extends "forum/base.html" %}
+{% block title %}{{ heading }} - Forum{% endblock %}
+
+{% block forum_head %}{% include "forum/_editor_js.html" %}{% endblock %}
+
+{% block forum_content %}
+<h2 class="forum-title">{{ heading }}</h2>
+
+{% if preview %}
+<div class="post bg2 preview">
+    <div class="postbody full">
+        <div class="post-head"><strong>Preview</strong></div>
+        <div class="content">{{ preview }}</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="panel postingbox">
+    <form method="post">{% csrf_token %}
+        {% include "forum/_form_fields.html" %}
+        <div class="submit-buttons">
+            <input type="submit" name="preview" value="Preview" class="button2">
+            <input type="submit" value="{% if editing %}Save{% else %}Submit{% endif %}" class="button1">
+        </div>
+    </form>
+    <p class="hint">Formatting: [b]bold[/b], [i]italic[/i], [quote]...[/quote], [code]...[/code]{% if user.is_authenticated %}, [url=https://...]link[/url]{% endif %}, [list][*]item[/list].</p>
+</div>
+
+{% if recent_posts %}
+<h3 class="review-title">Topic review</h3>
+{% for p in recent_posts %}
+<div class="post {% cycle 'bg1' 'bg2' %} review">
+    <div class="postbody full">
+        <div class="post-head"><span class="{% if p.author %}username{% else %}guestname{% endif %}">{{ p.author_name }}</span> <span class="post-date">&raquo; {{ p.created|date:"D M j, Y g:i a" }}</span></div>
+        <div class="content">{{ p.html }}</div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

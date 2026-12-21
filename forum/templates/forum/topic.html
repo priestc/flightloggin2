@@ -1,0 +1,87 @@
+{% extends "forum/base.html" %}
+{% load gravatar %}
+{% block title %}{{ topic.subject }} - Forum{% endblock %}
+
+{% block forum_head %}{% include "forum/_editor_js.html" %}{% endblock %}
+
+{% block forum_content %}
+<h2 class="forum-title">{{ topic.subject }}{% if topic.is_locked %} <span class="label locked">Locked</span>{% endif %}</h2>
+
+<div class="action-bar">
+    {% if can_reply %}<a class="button" href="{% url 'forum:reply' topic.pk %}">Post Reply</a>
+    {% else %}<span class="button disabled">Topic locked</span>{% endif %}
+    {% include "forum/_pagination.html" %}
+</div>
+
+{% for post in page %}
+<div class="post {% cycle 'bg1' 'bg2' %}" id="p{{ post.pk }}">
+    <div class="postprofile">
+        {% if post.author %}
+            <div class="avatar">{% gravatar post.author 64 %}</div>
+            <div class="username">{{ post.author.username }}</div>
+            {% if post.author.is_staff %}<div class="rank">Moderator</div>{% else %}<div class="rank">Member</div>{% endif %}
+            <dl>
+                <dt>Posts:</dt><dd>{{ post.author_post_count }}</dd>
+                <dt>Joined:</dt><dd>{{ post.author.date_joined|date:"M Y" }}</dd>
+            </dl>
+        {% else %}
+            <div class="guestname">{{ post.guest_name|default:"Guest" }}</div>
+            <div class="rank">Guest</div>
+        {% endif %}
+    </div>
+    <div class="postbody">
+        <div class="post-head">
+            <a href="{{ post.get_absolute_url }}" class="post-link">{% if post.is_first_post %}{{ topic.subject }}{% else %}Re: {{ topic.subject }}{% endif %}</a>
+            <span class="post-date">&raquo; {{ post.created|date:"D M j, Y g:i a" }}</span>
+            <span class="post-buttons">
+                {% if can_reply %}<a href="{% url 'forum:reply' topic.pk %}?quote={{ post.pk }}">Quote</a>{% endif %}
+                {% if post.editable %}<a href="{% url 'forum:edit_post' post.pk %}">Edit</a>{% endif %}
+                {% if user.is_staff %}
+                <form method="post" action="{% url 'forum:delete_post' post.pk %}" class="inline"
+                      onsubmit="return window.confirm('{% if post.is_first_post %}Delete this whole topic?{% else %}Delete this post?{% endif %}');">{% csrf_token %}
+                    <button type="submit" class="linkbutton">Delete</button>
+                </form>
+                {% endif %}
+            </span>
+        </div>
+        <div class="content">{{ post.html }}</div>
+        {% if post.edited_at %}
+        <div class="notice">Last edited by {{ post.edited_by.username|default:"a moderator" }} on {{ post.edited_at|date:"D M j, Y g:i a" }}</div>
+        {% endif %}
+        {% if user.is_staff and post.ip %}<div class="notice ip">IP: {{ post.ip }}</div>{% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<div class="action-bar">
+    {% if can_reply %}<a class="button" href="{% url 'forum:reply' topic.pk %}">Post Reply</a>{% endif %}
+    {% include "forum/_pagination.html" %}
+</div>
+
+{% if can_reply and not page.has_next %}
+<div class="quickreply panel">
+    <h3>Quick Reply</h3>
+    <form method="post" action="{% url 'forum:reply' topic.pk %}">{% csrf_token %}
+        {% include "forum/_form_fields.html" with form=reply_form %}
+        <div class="submit-buttons">
+            <input type="submit" name="preview" value="Preview" class="button2">
+            <input type="submit" value="Submit" class="button1">
+        </div>
+    </form>
+</div>
+{% endif %}
+
+{% if user.is_staff %}
+<div class="modtools panel">
+    <strong>Moderator tools:</strong>
+    <form method="post" action="{% url 'forum:moderate' topic.pk %}" class="inline">{% csrf_token %}
+        {% if topic.is_sticky %}<button name="action" value="unsticky">Unpin</button>{% else %}<button name="action" value="sticky">Make sticky</button>{% endif %}
+        {% if topic.is_locked %}<button name="action" value="unlock">Unlock</button>{% else %}<button name="action" value="lock">Lock</button>{% endif %}
+        <button name="action" value="delete" onclick="return window.confirm('Delete this whole topic?');">Delete topic</button>
+    </form>
+    <form method="post" action="{% url 'forum:moderate' topic.pk %}" class="inline">{% csrf_token %}
+        {{ move_form.forum }} <button name="action" value="move">Move</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -45,6 +45,7 @@ sitemaps = {
 urlpatterns = [
     re_path(r'', include('landingpage.urls')),
     re_path(r'landingpage', RedirectView.as_view(url='/')),
+    path('forum/', include('forum.urls')),
     re_path(r'^planes/', include('plane.urls')),
     re_path(r'^histogram/', include('histogram.urls')),
     re_path(r'^kml/', include('maps.kml_urls')),

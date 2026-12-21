@@ -1,0 +1,44 @@
+{% extends "forum/base.html" %}
+{% block title %}Forum{% endblock %}
+
+{% block forum_content %}
+{% for category in categories %}
+<table class="forumtable">
+    <thead>
+        <tr>
+            <th class="col-main">{{ category.name }}</th>
+            <th class="col-num">Topics</th>
+            <th class="col-num">Posts</th>
+            <th class="col-last">Last post</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for f in category.forums.all %}
+        <tr class="{% cycle 'row1' 'row2' %}">
+            <td class="col-main">
+                <span class="forum-icon{% if f.post_count %} has-posts{% endif %}"></span>
+                <a href="{{ f.get_absolute_url }}" class="forumtitle">{{ f.name }}</a>
+                {% if f.description %}<br><span class="forumdesc">{{ f.description }}</span>{% endif %}
+            </td>
+            <td class="col-num">{{ f.topic_count }}</td>
+            <td class="col-num">{{ f.post_count }}</td>
+            <td class="col-last">{% include "forum/_lastpost.html" with post=f.last_post %}</td>
+        </tr>
+    {% empty %}
+        <tr class="row1"><td colspan="4">No forums in this category yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% empty %}
+<p>The forum hasn't been set up yet.</p>
+{% endfor %}
+
+<table class="forumtable stats">
+    <thead><tr><th>Statistics</th></tr></thead>
+    <tbody><tr class="row1"><td>
+        Total posts <strong>{{ total_posts }}</strong> &bull;
+        Total topics <strong>{{ total_topics }}</strong> &bull;
+        Total members <strong>{{ total_members }}</strong>
+    </td></tr></tbody>
+</table>
+{% endblock %}

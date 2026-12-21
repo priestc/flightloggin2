@@ -1,0 +1,12 @@
+{% if page.paginator.num_pages > 1 %}
+<div class="pagination">
+    Page <strong>{{ page.number }}</strong> of <strong>{{ page.paginator.num_pages }}</strong>
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">&laquo; Previous</a>{% endif %}
+    {% for n in page.paginator.page_range %}
+        {% if n == page.number %}<span class="current">{{ n }}</span>
+        {% elif n == 1 or n == page.paginator.num_pages or n|add:"-2" <= page.number and page.number <= n|add:"2" %}<a href="?page={{ n }}">{{ n }}</a>
+        {% elif n == page.number|add:"-3" or n == page.number|add:"3" %}<span class="ellipsis">&hellip;</span>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}
+</div>
+{% endif %}
