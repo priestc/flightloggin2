@@ -1,0 +1,16 @@
+{% extends "password_reset_base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+{% if valid %}
+    <h3>Log in as {{ account.username }}</h3>
+    <form method="post">{% csrf_token %}
+        <input type="submit" class="btn btn-primary btn-large" value="Log in">
+    </form>
+{% else %}
+    <h3>This login link doesn't work</h3>
+    <p>It may have already been used, or it's more than 30 minutes old. You can
+       <a href="/">ask for a new one</a> from the front page.</p>
+{% endif %}
+{% endblock %}

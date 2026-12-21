@@ -11,11 +11,11 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.views.decorators.cache import cache_page
 
-from profile.models import Profile
 from site_stats.models import StatDB
 from main import throttle
 from .forms import RegistrationForm
 from . import google_login
+from .login_link import account_email
 
 def landingpage(request):
 
@@ -115,10 +115,7 @@ def send_reset_email(request, user):
     isn't changed until they follow it, and the link stops working once the
     password changes or after PASSWORD_RESET_TIMEOUT.
     """
-    email = user.email
-    if not email:
-        profile = Profile.objects.filter(user=user).first()
-        email = getattr(profile, 'backup_email', '')
+    email = account_email(user)
     if not email:
         return False
 

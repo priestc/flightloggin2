@@ -140,3 +140,96 @@ class GoogleLoginTest(TestCase):
         resp = self.client.get(reverse('google_login'))
         self.assertEqual(resp['Location'], reverse('landingpage'))
 
+
+@override_settings(DEMO_USER_ID=-1,
+                   READ_ONLY_FLAG='/nonexistent/read-only-flag',
+                   EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class LoginLinkTest(TestCase):
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()   # throttle counts
+
+    def request_link(self, data):
+        from django.core import mail
+        mail.outbox.clear()
+        resp = self.client.post(reverse('email_login_link'), {'data': data})
+        self.assertEqual(resp['Location'], reverse('landingpage'))
+        return mail.outbox
+
+    def links_in(self, message):
+        import re
+        return re.findall(r'https?://\S+/login/link/\S+/', message.body)
+
+    def logged_in_as(self):
+        uid = self.client.session.get('_auth_user_id')
+        return User.objects.get(pk=uid).username if uid else None
+
+    def test_link_logs_in_once(self):
+        User.objects.create_user('pilot', 'pilot@example.com', 'pw')
+        outbox = self.request_link('Pilot@Example.com')
+        self.assertEqual(len(outbox), 1)
+        self.assertEqual(outbox[0].to, ['pilot@example.com'])
+        url = self.links_in(outbox[0])[0]
+
+        # opening the link doesn't log in (mail scanners fetch links)
+        page = self.client.get(url)
+        self.assertContains(page, 'Log in as pilot')
+        self.assertIsNone(self.logged_in_as())
+
+        resp = self.client.post(url)
+        self.assertEqual(resp['Location'], reverse('logbook', args=['pilot']))
+        self.assertEqual(self.logged_in_as(), 'pilot')
+
+        # used up
+        self.client.logout()
+        self.client.post(url)
+        self.assertIsNone(self.logged_in_as())
+        self.assertContains(self.client.get(url), "doesn't work")
+
+    def test_by_username_uses_backup_email(self):
+        from profile.models import Profile
+        user = User.objects.create_user('pilot', '', 'pw')
+        Profile.objects.filter(user=user).update(backup_email='backup@example.com') \
+            or Profile.objects.create(user=user, backup_email='backup@example.com')
+        outbox = self.request_link('pilot')
+        self.assertEqual(outbox[0].to, ['backup@example.com'])
+
+    def test_unknown_address_sends_nothing(self):
+        self.assertEqual(self.request_link('nobody@example.com'), [])
+
+    def test_shared_address_gets_one_email_with_each_account(self):
+        User.objects.create_user('one', 'pilot@example.com', 'pw')
+        User.objects.create_user('two', 'PILOT@example.com', 'pw')
+        outbox = self.request_link('pilot@example.com')
+        self.assertEqual(len(outbox), 1)
+        self.assertEqual(len(self.links_in(outbox[0])), 2)
+
+    def test_expired_link(self):
+        from landingpage import login_link  # the copy the URLconf uses
+        User.objects.create_user('pilot', 'pilot@example.com', 'pw')
+        url = self.links_in(self.request_link('pilot@example.com')[0])[0]
+        later = login_link.token_generator._now() + __import__('datetime').timedelta(minutes=31)
+        with mock.patch.object(login_link.token_generator, '_now', return_value=later):
+            self.client.post(url)
+        self.assertIsNone(self.logged_in_as())
+
+    def test_reset_token_is_not_a_login_link(self):
+        from django.contrib.auth.tokens import default_token_generator
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+        user = User.objects.create_user('pilot', 'pilot@example.com', 'pw')
+        url = reverse('login_link', kwargs={
+            'uidb64': urlsafe_base64_encode(force_bytes(user.pk)),
+            'token': default_token_generator.make_token(user)})
+        self.client.post(url)
+        self.assertIsNone(self.logged_in_as())
+
+    def test_inactive_account(self):
+        User.objects.create_user('pilot', 'pilot@example.com', 'pw', is_active=False)
+        self.assertEqual(self.request_link('pilot@example.com'), [])
+
+    def test_rate_limited(self):
+        User.objects.create_user('pilot', 'pilot@example.com', 'pw')
+        sent = sum(len(self.request_link('pilot@example.com')) for _ in range(5))
+        self.assertEqual(sent, 3)

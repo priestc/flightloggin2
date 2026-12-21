@@ -121,6 +121,23 @@
             </div>
         </form>
 
+        <form method="post" action="{% url 'email_login_link' %}">{% csrf_token %}
+            <div id="login-link" class="modal hide fade">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h3>Email Me a Login Link</h3>
+                </div>
+                <div class="modal-body">
+                    <label>Email or username: <input type="text" name="data"></label>
+                    <p class="muted">We'll email you a link that logs you in, no password needed.</p>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" data-dismiss="modal" class="btn">Close</a>
+                    <input type="submit" class="btn btn-primary" value="Send Login Link">
+                </div>
+            </div>
+        </form>
+
         <form method="post" action="{% url 'new_login' %}">{% csrf_token %}
             <div id="login" class="modal hide fade">
                 <div class="modal-header">
@@ -138,7 +155,8 @@
                       {% endfor %}
                     </ul>
                     {% endif %}
-                    <br><a href="#reset" data-dismiss="modal" data-toggle="modal">Reset Password</a><br>
+                    <br><a href="#reset" data-dismiss="modal" data-toggle="modal">Reset Password</a>
+                    &middot; <a href="#login-link" data-dismiss="modal" data-toggle="modal">Email me a login link</a><br>
                     {% if google_login_enabled %}
                     <hr>
                     <a href="{% url 'google_login' %}" class="btn btn-block">Log in with Google</a>
