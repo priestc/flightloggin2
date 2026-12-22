@@ -1,8 +1,8 @@
-<script src="https://maps.googleapis.com/maps/api/js?v=3.exp"></script>
+<script src="https://maps.googleapis.com/maps/api/js?v=3.exp{% if GOOGLE_MAPS_KEY %}&amp;key={{ GOOGLE_MAPS_KEY|urlencode }}{% endif %}"></script>
 
 <script type="text/javascript" src="{% static "js/gmaps.js" %}"></script>
 <script type="text/javascript">
-    var kml_url = "http://flightlogg.in{{ kml_url }}"
+    var kml_url = "{{ request.scheme }}://{{ request.get_host }}{{ kml_url }}"
 </script>
 
 
