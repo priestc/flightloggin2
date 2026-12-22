@@ -110,7 +110,7 @@ fingerprint_sql() {  # SQL that works on both Postgres 9.1 and 17, built from DO
     echo "SET extra_float_digits = 0; SET TIME ZONE 'UTC';"
     for t in $tables; do echo "SELECT 'rows $t ' || count(*) FROM \"$t\";"; done
     for t in $seqs; do echo "SELECT 'seq $t ' || last_value FROM \"$t\";"; done
-    echo "SELECT 'index ' || indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename NOT IN ($SKIP_TABLES) ORDER BY 1;"
+    echo "SELECT 'index ' || indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename NOT IN ($SKIP_TABLES) ORDER BY indexname::text COLLATE \"C\";"
     for t in $HASHED_TABLES; do
         cols=$(echo "SELECT string_agg(quote_ident(column_name), ',' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = '$t'" | do_sql)
         echo "SELECT 'hash $t ' || coalesce(sum(('x' || left(md5(ROW($cols)::text), 15))::bit(60)::bigint::numeric), 0) FROM \"$t\";"
@@ -240,7 +240,7 @@ if [ ! -f ~/crontab.before-move ]; then
     sed 's/^\([^#]\)/#MOVED# \1/' ~/crontab.before-move | crontab -
 fi
 touch $DO_FLAG
-psql -XAtq -d $DB -c "ALTER DATABASE $DB SET default_transaction_read_only = on"
+PGOPTIONS="-c default_transaction_read_only=off" psql -XAtq -d $DB -c "ALTER DATABASE $DB SET default_transaction_read_only = on"
 psql -XAtq -d $DB -c "SELECT pg_terminate_backend(procpid) FROM pg_stat_activity WHERE datname = '$DB' AND procpid <> pg_backend_pid()" > /dev/null
 EOF
 }
@@ -312,7 +312,7 @@ cmd_abort() {
     fi
     ssh "$DO" "bash -s" <<EOF
 set -e
-psql -XAtq -d $DB -c "ALTER DATABASE $DB RESET default_transaction_read_only"
+PGOPTIONS="-c default_transaction_read_only=off" psql -XAtq -d $DB -c "ALTER DATABASE $DB RESET default_transaction_read_only"
 rm -f $DO_FLAG
 if [ -f ~/crontab.before-move ]; then crontab ~/crontab.before-move && rm ~/crontab.before-move; fi
 EOF
