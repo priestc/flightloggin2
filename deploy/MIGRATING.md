@@ -26,9 +26,12 @@ yourself (it isn't copied between servers):
 
 ```
 gcloud iam service-accounts create fl-backup --project=flightloggin
-gcloud storage buckets add-iam-policy-binding gs://flightloggin-backups \
-    --member=serviceAccount:fl-backup@flightloggin.iam.gserviceaccount.com \
-    --role=roles/storage.objectUser
+# upload and read only: a compromised server can't delete old backups
+for role in roles/storage.objectCreator roles/storage.objectViewer; do
+    gcloud storage buckets add-iam-policy-binding gs://flightloggin-backups \
+        --member=serviceAccount:fl-backup@flightloggin.iam.gserviceaccount.com \
+        --role=$role
+done
 gcloud iam service-accounts keys create key.json \
     --iam-account=fl-backup@flightloggin.iam.gserviceaccount.com
 ssh NEW 'sudo sh -c "umask 077; cat > /etc/flightloggin/gcs-backup-key.json"' < key.json
