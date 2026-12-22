@@ -1,10 +1,15 @@
 #!/bin/bash
-# Prepare a fresh Debian 13 VM to run FlightLoggin'. Safe to re-run.
+# Prepare a fresh Debian 13 server (a DigitalOcean droplet or a Google VM)
+# to run FlightLoggin'. Safe to re-run.
 #
-#   ssh flightloggin-gcp "sudo SITES='...' BACKUP_BUCKET=... bash -s" < deploy/provision.sh
+#   ssh flightloggin-do2 "sudo SITES='...' BACKUP_BUCKET=... bash -s" < deploy/provision.sh
 #
 # Set SITES to the hostnames Caddy should serve (and get certificates for).
-# Only list names whose DNS already points at this VM.
+# Only list names whose DNS already points at this server.
+#
+# Postgres and gunicorn are sized from the server's RAM, and Postgres's
+# planner from its disk: Google's network disks are tuned for slow random
+# reads, anything else is assumed to be a local SSD.
 set -euo pipefail
 
 SITES="${SITES:-}"
@@ -15,7 +20,15 @@ DB_NAME=logbook
 
 export DEBIAN_FRONTEND=noninteractive
 
-echo "== swap (2 GB; the VM only has 1 GB of RAM)"
+MEM_MB=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
+ON_GOOGLE=0
+grep -qi google /sys/class/dmi/id/product_name 2>/dev/null && ON_GOOGLE=1
+# off Google, nightly dumps reach the Cloud Storage bucket with this
+# service-account key (see deploy/MIGRATING.md)
+GCS_KEY=/etc/flightloggin/gcs-backup-key.json
+echo "== ${MEM_MB} MB of RAM, $([ $ON_GOOGLE = 1 ] && echo 'Google Cloud' || echo 'not Google Cloud')"
+
+echo "== swap (2 GB, for spikes)"
 if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
     fallocate -l 2G /swapfile
     chmod 600 /swapfile
@@ -36,19 +49,31 @@ apt-get install -yq --no-install-recommends \
     python3-venv python3-dev build-essential libpq-dev \
     gdal-bin \
     caddy git rsync zstd unattended-upgrades fonts-dejavu-core
+if [ $ON_GOOGLE = 0 ]; then   # uploads backups (BACKUP_BUCKET often arrives later, with the env file)
+    apt-get install -yq --no-install-recommends rclone
+fi
 systemctl enable --now unattended-upgrades >/dev/null
 
-echo "== postgres (tuned for 1 GB RAM, local connections only)"
+echo "== postgres (local connections only)"
+if [ $ON_GOOGLE = 1 ]; then
+    # random reads on Google's standard network disk are ~250x slower than
+    # sequential ones
+    DISK_SETTINGS="random_page_cost = 30"
+else
+    DISK_SETTINGS="random_page_cost = 1.1
+effective_io_concurrency = 200"
+fi
 PGCONF=/etc/postgresql/17/main/conf.d/flightloggin.conf
-cat > "$PGCONF" <<'EOF'
+cat > "$PGCONF" <<EOF
 listen_addresses = 'localhost'
 max_connections = 30
-shared_buffers = 128MB
-effective_cache_size = 384MB
-work_mem = 4MB
-maintenance_work_mem = 64MB
-# random reads on the free-tier standard disk are ~250x slower than sequential
-random_page_cost = 30
+shared_buffers = $(( MEM_MB / 4 ))MB
+effective_cache_size = $(( MEM_MB * 5 / 8 ))MB
+work_mem = $([ "$MEM_MB" -ge 1800 ] && echo 8 || echo 4)MB
+maintenance_work_mem = $([ "$MEM_MB" -ge 1800 ] && echo 128 || echo 64)MB
+# parallel workers made crawler-driven scans pile up on one CPU
+max_parallel_workers_per_gather = 0
+$DISK_SETTINGS
 EOF
 systemctl restart postgresql
 
@@ -111,11 +136,12 @@ Requires=postgresql.service
 User=$APP_USER
 Group=$APP_USER
 EnvironmentFile=$ENV_FILE
-Environment=DB_STATEMENT_TIMEOUT_MS=25000
+# web requests only; scheduled jobs run without a limit
+Environment=DB_STATEMENT_TIMEOUT_MS=5000
 Environment=MPLCONFIGDIR=$APP_HOME/cache/matplotlib
 WorkingDirectory=$APP_HOME/app
 ExecStart=$APP_HOME/venv/bin/gunicorn flightloggin.wsgi:application \\
-    --bind 127.0.0.1:8000 --workers 2 --threads 2 --timeout 60 \\
+    --bind 127.0.0.1:8000 --workers 2 --threads 4 --timeout 60 \\
     --max-requests 1000 --max-requests-jitter 100 --preload
 Restart=always
 RestartSec=3
@@ -145,7 +171,9 @@ EOF
 chmod 755 /usr/local/bin/flightloggin-manage
 
 # Nightly database dump, kept locally (3 newest) and copied to Cloud Storage
-# when BACKUP_BUCKET is set. The bucket's lifecycle rule prunes old copies.
+# when BACKUP_BUCKET is set: with gcloud on Google Cloud (the VM's own
+# account), elsewhere with rclone and the key in $GCS_KEY. The bucket's
+# lifecycle rule prunes old copies.
 install -d -o root -g root -m 700 /var/backups/flightloggin
 cat > /usr/local/sbin/flightloggin-backup <<EOF
 #!/bin/bash
@@ -157,11 +185,20 @@ runuser -u postgres -- pg_dump --format=custom --compress=zstd:3 $DB_NAME > "\$O
 mv "\$OUT.tmp" "\$OUT"
 ls -1t "\$DIR"/*-$DB_NAME-*.dump | tail -n +4 | xargs -r rm -f
 echo "dumped \$(du -h "\$OUT" | cut -f1) to \$OUT"
-if [ -n "\${BACKUP_BUCKET:-}" ]; then
+if [ -z "\${BACKUP_BUCKET:-}" ]; then
+    exit 0
+elif [ -f $GCS_KEY ]; then
+    gcs() { rclone --gcs-service-account-file $GCS_KEY --gcs-bucket-policy-only "\$@"; }
+    gcs copy "\$OUT" ":gcs:\$BACKUP_BUCKET/db/"
+    gcs copy $APP_HOME/uploads ":gcs:\$BACKUP_BUCKET/uploads"
+elif command -v gcloud >/dev/null; then
     gcloud storage cp --quiet "\$OUT" "gs://\$BACKUP_BUCKET/db/"
     gcloud storage rsync --recursive --quiet $APP_HOME/uploads "gs://\$BACKUP_BUCKET/uploads"
-    echo "copied to gs://\$BACKUP_BUCKET"
+else
+    echo "can't copy to gs://\$BACKUP_BUCKET: put a service-account key in $GCS_KEY" >&2
+    exit 1
 fi
+echo "copied to gs://\$BACKUP_BUCKET"
 EOF
 chmod 700 /usr/local/sbin/flightloggin-backup
 
@@ -230,9 +267,17 @@ done
 
 echo "== caddy"
 if [ -n "$SITES" ]; then
+    install -d -o caddy -g caddy /var/log/caddy
     cat > /etc/caddy/Caddyfile <<EOF
 $SITES {
     encode zstd gzip
+    log {
+        output file /var/log/caddy/access.log {
+            roll_size 50MiB
+            roll_keep 3
+        }
+        format json
+    }
     reverse_proxy 127.0.0.1:8000
 }
 EOF

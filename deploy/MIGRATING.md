@@ -20,10 +20,23 @@ last dump, and the copy is compared table by table before anything switches.
       User debian
   ```
 
-Off Google Cloud, the nightly backup can't upload to the Cloud Storage
-bucket (there's no `gcloud`). Either install and authorize the gcloud CLI on
-the new server, or change the upload lines in `/usr/local/sbin/flightloggin-backup`
-(written by provision.sh). Dumps are always kept locally either way.
+Off Google Cloud, the nightly backup uploads to the Cloud Storage bucket
+with rclone and a service-account key, which you put on the new server
+yourself (it isn't copied between servers):
+
+```
+gcloud iam service-accounts create fl-backup --project=flightloggin
+gcloud storage buckets add-iam-policy-binding gs://flightloggin-backups \
+    --member=serviceAccount:fl-backup@flightloggin.iam.gserviceaccount.com \
+    --role=roles/storage.objectUser
+gcloud iam service-accounts keys create key.json \
+    --iam-account=fl-backup@flightloggin.iam.gserviceaccount.com
+ssh NEW 'sudo sh -c "umask 077; cat > /etc/flightloggin/gcs-backup-key.json"' < key.json
+rm key.json
+```
+
+Without the key the backup still dumps locally, then fails and emails the
+admins. `sudo /usr/local/sbin/flightloggin-backup` on NEW tests it.
 
 ## Steps
 

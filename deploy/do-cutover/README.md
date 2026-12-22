@@ -1,8 +1,37 @@
 # Moving flightlogg.in off DigitalOcean (one time)
 
 `deploy/cutover-from-do.sh` moves the live site from the old DigitalOcean
-server (Python 2 / Postgres 9.1) to the Google VM. Later moves use
-`deploy/migrate.sh` instead (see `deploy/MIGRATING.md`).
+server (Python 2 / Postgres 9.1) to the new server named by `PROD_HOST` in
+`deploy/config.sh`: a new DigitalOcean droplet, ssh alias `flightloggin-do2`.
+Later moves use `deploy/migrate.sh` instead (see `deploy/MIGRATING.md`).
+
+The first attempt (Dec 22 2026) moved to the Google e2-micro VM and was
+rolled back the same night: a quarter of a CPU and network disks couldn't
+keep up with crawlers. The VM stays as a test server.
+
+## Setting up the new droplet
+
+- [ ] Create a droplet: **Debian 13**, Basic, Regular SSD, **2 GB / 1 CPU**
+      ($12/month), in the same region as the old one (SFO), with your ssh
+      key. Monitoring on, backups off (the nightly dump goes to Cloud Storage).
+- [ ] Add an ssh alias to `~/.ssh/config`:
+      ```
+      Host flightloggin-do2
+          HostName <the droplet's IP>
+          User root
+      ```
+- [ ] `ssh flightloggin-do2 'apt-get update -q && apt-get install -yq sudo'`
+      (the scripts call sudo; as root it's a no-op).
+- [ ] `deploy/migrate.sh prepare flightloggin-gcp flightloggin-do2`: builds
+      the droplet and copies the Google VM's settings (secret key, email,
+      Google login), data and code. It prints a test address; log in there.
+- [ ] Put the Cloud Storage backup key on the droplet (`deploy/MIGRATING.md`,
+      "What the new server needs") and run
+      `ssh flightloggin-do2 sudo /usr/local/sbin/flightloggin-backup`.
+- [ ] In the Google Cloud console (APIs & Services → Credentials → the OAuth
+      client), add `https://<test address>/login/google/callback/` as a
+      redirect URI if you want to try Google login on the test address.
+- [ ] `deploy/cutover-from-do.sh rehearse`, then `check`.
 
 Rehearsals measured about **17 minutes** of paused edits: 6 to dump, 6½ to
 convert and restore, 2½ to verify, 1½ for the schema and uploads. The site
@@ -33,20 +62,20 @@ edits. Avoid the 1st, 7th, 14th and 21st, when backup emails go out.
    - copies the database, converts it to PostGIS 3, and compares every
      table, sequence, index and user-data hash with DigitalOcean. **If
      anything differs it stops**, and nothing goes live;
-   - upgrades the schema, copies uploads, and turns on the VM's scheduled
-     jobs.
+   - upgrades the schema, copies uploads, and turns on the droplet's
+     scheduled jobs.
 3. In Route 53, change the `flightlogg.in` A record to the IP it prints
-   (35.209.129.93). Leave `me` and `stats` alone.
+   (the droplet's). Leave `me` and `stats` alone.
 4. `deploy/cutover-from-do.sh dns`: waits for DNS, turns on HTTPS for
-   flightlogg.in on the VM (Caddy gets a certificate in seconds), and checks
-   the site.
+   flightlogg.in on the droplet (Caddy gets a certificate in seconds), and
+   checks the site.
 
 Everyone has to sign in again once, because sessions aren't copied.
 
 **Backing out:** before step 3, `deploy/cutover-from-do.sh abort` resumes
-edits and cron on DigitalOcean and turns the VM's emails back off. After
-DNS has moved, don't abort. Fix forward on the VM instead: DigitalOcean
-still has everything up to the pause.
+edits and cron on DigitalOcean and turns the droplet's emails back off.
+After DNS has moved, `abort --force` still works, but only if no edits were
+made on the droplet in between (check that before using it, as on Dec 22).
 
 ## Afterwards
 

@@ -1,13 +1,17 @@
 #!/bin/bash
 # One-time move of flightlogg.in from the old DigitalOcean server (Python 2,
-# Django 1.5, Postgres 9.1 + PostGIS 1.5, nginx/uWSGI) to the Google VM.
+# Django 1.5, Postgres 9.1 + PostGIS 1.5, nginx/uWSGI) to the new server
+# ($PROD_HOST in deploy/config.sh), which must already be running the app:
+#   deploy/migrate.sh prepare flightloggin-gcp flightloggin-do2
 # Later moves between servers built by provision.sh use deploy/migrate.sh.
 #
 #   deploy/cutover-from-do.sh check         look at both servers; changes nothing
 #   deploy/cutover-from-do.sh install-pause put the pause switch on DO (no effect yet)
-#   deploy/cutover-from-do.sh rehearse      full copy to the VM while DO stays live
+#   deploy/cutover-from-do.sh rehearse      full copy to the new server while DO stays live
 #   deploy/cutover-from-do.sh cutover       pause DO, final copy, verify, then DNS
 #   deploy/cutover-from-do.sh dns           (after cutover) wait for DNS, turn on HTTPS
+#
+# The new server is called "the VM" below.
 #   deploy/cutover-from-do.sh abort         undo the pause on DO (only before DNS moves)
 #
 # The copy: pg_dump on DO -> postgis_restore on the VM (converts PostGIS 1.5
@@ -18,7 +22,7 @@ set -euo pipefail
 
 DO=flightloggin                    # ssh alias of the DigitalOcean server
 DO_IP=198.199.100.236              # its address (flightlogg.in stops resolving to it after the move)
-VM=$PROD_HOST                      # the Google VM (deploy/config.sh)
+VM=$PROD_HOST                      # the new server (deploy/config.sh)
 DO_APP=/home/chris/flightloggin2
 DO_FLAG=/home/chris/fl-read-only
 DO_UPLOADS=/var/fl-uploads
@@ -60,13 +64,15 @@ echo "pause:     \$(grep -q readonly_mode $DO_APP/flightloggin/wsgi.py && echo i
 echo "edits:     \$([ -f $DO_FLAG ] && echo PAUSED || echo allowed)"
 echo "cron jobs: \$(crontab -l | grep -c '^[^#]')"
 EOF
-    bold "Google VM ($VM)"
+    bold "new server ($VM, $(host_ip "$VM"))"
     ssh -o BatchMode=yes "$VM" "sudo bash -s" <<EOF
 echo "revision:  \$(cat $APP_HOME/app/REVISION)"
 echo "app:       \$(systemctl is-active flightloggin)"
 echo "converter: \$(command -v postgis_restore || echo MISSING)"
 echo "disk free: \$(df -h --output=avail / | tail -1 | tr -d ' ')"
+echo "memory:    \$(free -m | awk '/^Mem:/ {print \$2 " MB"}')"
 echo "email:     \$(grep -q '^EMAIL_HOST_PASSWORD=.' /etc/flightloggin/env && echo configured || echo 'NOT configured')"
+echo "backups:   \$(if ! grep -q '^BACKUP_BUCKET=.' /etc/flightloggin/env; then echo 'local only'; elif [ -f /etc/flightloggin/gcs-backup-key.json ] || command -v gcloud >/dev/null; then echo 'local + Cloud Storage'; else echo 'NO KEY for Cloud Storage'; fi)"
 echo "timers on: \$(systemctl list-units 'flightloggin-*.timer' --state=active --no-legend --plain | wc -l)"
 EOF
     bold "DNS"
@@ -288,6 +294,13 @@ cmd_dns() {
     ssh "$VM" "sudo bash -c 'cat > /etc/caddy/Caddyfile && systemctl reload caddy'" <<EOF
 $DOMAINS $th {
     encode zstd gzip
+    log {
+        output file /var/log/caddy/access.log {
+            roll_size 50MiB
+            roll_keep 3
+        }
+        format json
+    }
     reverse_proxy 127.0.0.1:8000
 }
 EOF
