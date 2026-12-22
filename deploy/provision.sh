@@ -269,11 +269,12 @@ echo "== caddy"
 # Writes the Caddyfile for the given hostnames and reloads Caddy:
 #   sudo flightloggin-caddyfile flightlogg.in www.flightlogg.in 1-2-3-4.sslip.io
 # A www. name whose bare name is also listed redirects there permanently.
+# *.sslip.io names are test addresses: crawlers are turned away there.
 cat > /usr/local/sbin/flightloggin-caddyfile <<'SCRIPT'
 #!/bin/bash
 set -euo pipefail
 [ "$#" -ge 1 ] || { echo "usage: flightloggin-caddyfile HOSTNAME..." >&2; exit 1; }
-serve=() redirects=""
+live=() test=() redirects=""
 for h in "$@"; do
     bare=${h#www.}
     if [ "$bare" != "$h" ] && [[ " $* " == *" $bare "* ]]; then
@@ -282,13 +283,15 @@ $h {
     redir https://$bare{uri} permanent
 }
 "
+    elif [[ $h == *.sslip.io ]]; then
+        test+=("$h")
     else
-        serve+=("$h")
+        live+=("$h")
     fi
 done
-install -d -o caddy -g caddy /var/log/caddy
-cat > /etc/caddy/Caddyfile.new <<EOF
-${serve[*]} {
+{
+    cat <<'EOF'
+(app) {
     encode zstd gzip
     log {
         output file /var/log/caddy/access.log {
@@ -299,8 +302,28 @@ ${serve[*]} {
     }
     reverse_proxy 127.0.0.1:8000
 }
-$redirects
 EOF
+    if [ "${#live[@]}" -gt 0 ]; then
+        printf '\n%s {\n    import app\n}\n' "${live[*]}"
+    fi
+    # test addresses: keep crawlers out (their errors email the admins, and
+    # their traffic swamps the server)
+    if [ "${#test[@]}" -gt 0 ]; then
+        cat <<EOF
+
+${test[*]} {
+    @crawlers header_regexp User-Agent (?i)(bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent)
+    respond @crawlers "test server" 403
+    respond /robots.txt \`User-agent: *
+Disallow: /
+\` 200
+    import app
+}
+EOF
+    fi
+    printf '%s' "$redirects"
+} > /etc/caddy/Caddyfile.new
+install -d -o caddy -g caddy /var/log/caddy
 caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new >/dev/null 2>&1 \
     || { caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new; exit 1; }
 mv /etc/caddy/Caddyfile.new /etc/caddy/Caddyfile
