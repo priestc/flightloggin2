@@ -39,6 +39,11 @@ def root_logbook(request):
     else:
         user = request.user
 
+    if not user.is_authenticated:
+        # /logbook with nobody logged in: there's no logbook to show
+        from django.contrib.auth.views import redirect_to_login
+        return redirect_to_login(request.get_full_path())
+
     flights = Flight.objects.user(user).count()
     last_page = int(math.ceil(flights / float(per_page)))
     

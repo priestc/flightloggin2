@@ -329,7 +329,6 @@ class PlaneTypeBarGraph(BarGraph):
         self.qs = (self.qs.filter_by_column(self.time)
                     .values('plane__type')
                     .distinct()
-                    .select_related()
                     .annotate(val=self.agg(self.time))
                     .order_by('-val'))
     

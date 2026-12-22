@@ -35,7 +35,7 @@ def get_last(uid):
                 modified = new_modified
                 our_file = full_fn
                 
-        f = open(our_file, 'rU')
+        f = open(our_file, 'r')  # Python 3 reads universal newlines by default
             
     size = "%.2f" % (os.path.getsize(our_file) / 1024.0)
     ago = str(datetime.datetime.now() -\

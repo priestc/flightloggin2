@@ -1,3 +1,4 @@
+from django.http import Http404
 from main.shortcuts import render_to
 from share.decorator import no_share
 
@@ -28,4 +29,6 @@ def smallbar(request, val, max_val):
     """
     
     from .small_progress_bar import SmallProgressBar
+    if not float(max_val):
+        raise Http404("a progress bar needs a maximum above 0")
     return SmallProgressBar(float(val), float(max_val)).as_png()

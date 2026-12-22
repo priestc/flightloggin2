@@ -117,7 +117,7 @@ def bargraph_image(request, column, func, agg):
         Graph = g.MonthYearBarGraph
         
     else:
-        assert False, "Agg not added to generator view"
+        raise Http404("no such bar graph")
     
     graph = Graph(request.display_user, column, agg, func)
     

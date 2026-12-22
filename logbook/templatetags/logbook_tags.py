@@ -36,7 +36,9 @@ class DateCell(template.Node):
         profile = self.profile_var.resolve(context)
         try:
             formatted_date = dj_date_format(row.date, profile.date_format)
-        except AttributeError:
+        except (AttributeError, TypeError):
+            # TypeError: the user's format has time letters (g, i, e...),
+            # which Django refuses for a date
             formatted_date = dj_date_format(row.date, 'Y-m-d') + " (invalid format)"
             
         

@@ -45,7 +45,9 @@ class SmallProgressBar(object):
         # -2 to account for the outline
         left = (self.width - 2) * self.percentage
         
-        if left:
+        # under a pixel of progress draws nothing (Pillow rejects a
+        # rectangle whose right edge is left of its left edge)
+        if left >= 1:
             top_right = (1,1)
             bottom_left = (left, self.height-2)
             draw.rectangle([top_right, bottom_left], fill=self.color )
