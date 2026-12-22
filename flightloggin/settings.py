@@ -152,6 +152,7 @@ MIDDLEWARE = [
     'dj_pagination.middleware.PaginationMiddleware',
     'share.middleware.share.ShareMiddleware',
     'googlebot.middleware.LimitBotsMiddleware',
+    'main.load_shed.LoadShedMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
