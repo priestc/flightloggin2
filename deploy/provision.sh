@@ -266,10 +266,29 @@ for t in /etc/systemd/system/flightloggin-*.timer; do
 done
 
 echo "== caddy"
-if [ -n "$SITES" ]; then
-    install -d -o caddy -g caddy /var/log/caddy
-    cat > /etc/caddy/Caddyfile <<EOF
-$SITES {
+# Writes the Caddyfile for the given hostnames and reloads Caddy:
+#   sudo flightloggin-caddyfile flightlogg.in www.flightlogg.in 1-2-3-4.sslip.io
+# A www. name whose bare name is also listed redirects there permanently.
+cat > /usr/local/sbin/flightloggin-caddyfile <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+[ "$#" -ge 1 ] || { echo "usage: flightloggin-caddyfile HOSTNAME..." >&2; exit 1; }
+serve=() redirects=""
+for h in "$@"; do
+    bare=${h#www.}
+    if [ "$bare" != "$h" ] && [[ " $* " == *" $bare "* ]]; then
+        redirects+="
+$h {
+    redir https://$bare{uri} permanent
+}
+"
+    else
+        serve+=("$h")
+    fi
+done
+install -d -o caddy -g caddy /var/log/caddy
+cat > /etc/caddy/Caddyfile.new <<EOF
+${serve[*]} {
     encode zstd gzip
     log {
         output file /var/log/caddy/access.log {
@@ -280,8 +299,17 @@ $SITES {
     }
     reverse_proxy 127.0.0.1:8000
 }
+$redirects
 EOF
-    systemctl reload-or-restart caddy
+caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new >/dev/null 2>&1 \
+    || { caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new; exit 1; }
+mv /etc/caddy/Caddyfile.new /etc/caddy/Caddyfile
+systemctl reload-or-restart caddy
+SCRIPT
+chmod 755 /usr/local/sbin/flightloggin-caddyfile
+if [ -n "$SITES" ]; then
+    # shellcheck disable=SC2086  # SITES is a space-separated list
+    /usr/local/sbin/flightloggin-caddyfile $SITES
 else
     echo "SITES not set; leaving /etc/caddy/Caddyfile unchanged"
 fi

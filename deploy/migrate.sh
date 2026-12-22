@@ -218,11 +218,13 @@ copy_uploads() {
 }
 
 wait_for_site() {  # host url-host
-    local ip code
+    local ip code want=200
     ip=$(host_ip "$1")
+    # www. names redirect to the bare name (flightloggin-caddyfile)
+    case "$2" in www.*) want=301 ;; esac
     for _ in $(seq 60); do
         code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --resolve "$2:443:$ip" "https://$2/" || true)
-        [ "$code" = 200 ] && { echo "https://$2/ on $1: 200"; return 0; }
+        [ "$code" = "$want" ] && { echo "https://$2/ on $1: $code"; return 0; }
         sleep 3
     done
     die "https://$2/ on $1 returned $code"

@@ -290,20 +290,8 @@ cmd_dns() {
     echo "  Route 53 -> $vm_ip"
     # Caddy can only get a certificate once DNS points here, so add the
     # domains now; it fetches one within a few seconds
-    bold "turning on HTTPS for $DOMAINS"
-    ssh "$VM" "sudo bash -c 'cat > /etc/caddy/Caddyfile && systemctl reload caddy'" <<EOF
-$DOMAINS $th {
-    encode zstd gzip
-    log {
-        output file /var/log/caddy/access.log {
-            roll_size 50MiB
-            roll_keep 3
-        }
-        format json
-    }
-    reverse_proxy 127.0.0.1:8000
-}
-EOF
+    bold "turning on HTTPS for $DOMAINS (www redirects to the bare name)"
+    ssh "$VM" "sudo /usr/local/sbin/flightloggin-caddyfile $DOMAINS $th"
     for d in $DOMAINS; do wait_for_site "$VM" "$d"; done
     for r in 8.8.8.8 1.1.1.1; do
         until [ "$(resolve "$FIRST_DOMAIN" "$r")" = "$vm_ip" ]; do
