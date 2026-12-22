@@ -26,11 +26,11 @@ function get_url(type) {
     
     totals_fields = []
     $("#checktable input:checked").each(function() {
-        totals_fields.push(this.id);
+        totals_fields.push(this.id.replace(/^c_/, ""));
     });
     
     $("#radiotable input:checked").each(function() {
-        lastx_field = this.id;
+        lastx_field = this.id.replace(/^r_/, "");
     });
     
     $("input[name='font']:checked").each(function() {

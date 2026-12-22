@@ -54,10 +54,23 @@ def sigs(request):
     return locals()
 
 
+def _field_name(name):
+    """The sigs page used to put the checkbox/radio ids ('c_total', 'r_any')
+    in the URL instead of the field names, and those URLs live on in forum
+    signatures, so accept either."""
+    if name[:2] in ('c_', 'r_') and name[2:] in GRAPH_FIELDS + ['any']:
+        return name[2:]
+    return name
+
+
 @no_share('other')
 def make_totals_sig(request, columns, logo, font, size=12):
+    from django.http import Http404
     from .classes import TotalsSig
-    columns = columns.split('-')
+    columns = [_field_name(c) for c in columns.split('-')]
+    bad = [c for c in columns if c not in GRAPH_FIELDS]
+    if bad:
+        raise Http404("Unknown sig field: %s" % ", ".join(bad))
     
     sig = TotalsSig(request.display_user,
                     columns=columns,
@@ -72,7 +85,11 @@ def make_totals_sig(request, columns, logo, font, size=12):
 
 @no_share('other')
 def make_days_since_sig(request, mode, font, size=12):
+    from django.http import Http404
     from .classes import DaysSinceSig
+    mode = _field_name(mode)
+    if mode not in GRAPH_FIELDS + ['any']:
+        raise Http404("Unknown sig field: %s" % mode)
     
     sig = DaysSinceSig(request.display_user,
                        mode=mode,
