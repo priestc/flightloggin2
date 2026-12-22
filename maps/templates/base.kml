@@ -143,7 +143,7 @@
 		        <styleUrl>{{folder.style}}</styleUrl>
 		        <description>
 		        {% url "profile-route" route.name as url %}
-		        <![CDATA[<a href="http://flightlogg.in{{ url }}">
+		        <![CDATA[<a href="https://flightlogg.in{{ url }}">
 		                 See who has flown this route
 		                 </a>
 		                 ]]>
@@ -168,7 +168,7 @@
 		    <styleUrl>{{ point.icon }}</styleUrl>
 		    {% url "profile-location" point.identifier as url %}
 		    <description>
-		        <![CDATA[<b><a href="http://flightlogg.in{{ url }}">
+		        <![CDATA[<b><a href="https://flightlogg.in{{ url }}">
 		        {{ point.name }}</a></b>
 		        <br>{{point.ls}}
 		        ]]>

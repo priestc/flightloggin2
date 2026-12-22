@@ -1,9 +1,20 @@
-<script src="https://maps.googleapis.com/maps/api/js?v=3.exp{% if GOOGLE_MAPS_KEY %}&amp;key={{ GOOGLE_MAPS_KEY|urlencode }}{% endif %}"></script>
-
-<script type="text/javascript" src="{% static "js/gmaps.js" %}"></script>
+<link rel="stylesheet" type="text/css" href="{% static "leaflet/leaflet.css" %}">
+<script type="text/javascript" src="{% static "leaflet/leaflet.js" %}"></script>
 <script type="text/javascript">
-    var kml_url = "{{ request.scheme }}://{{ request.get_host }}{{ kml_url }}"
+    var kml_url = "{{ kml_url|escapejs }}";
+    var map_icons = {
+        yellow: "{% static "icons/yellow_pad.png" %}",
+        orange: "{% static "icons/orange_pad.png" %}",
+        red: "{% static "icons/red_pad.png" %}",
+        green: "{% static "icons/green_pad.png" %}",
+        purple: "{% static "icons/purple_pad.png" %}",
+        cyan: "{% static "icons/cyan_pad.png" %}",
+        teal: "{% static "icons/teal_pad.png" %}",
+        gray: "{% static "icons/gray_pad.png" %}",
+        white: "{% static "icons/white_pad.png" %}"
+    };
 </script>
+<script type="text/javascript" src="{% static "js/flightmap.js" %}"></script>
 
 
 <div id="view_in_googleearth">

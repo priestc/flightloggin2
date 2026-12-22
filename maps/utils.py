@@ -295,3 +295,29 @@ def qs_to_catclass_kmz(qs):
         )
         
     return folders_to_kmz_response(folders, title)
+
+
+def plain_kml_option(view):
+    """
+    Wrap a view that returns a .kmz so that ?format=kml returns the KML
+    inside it instead (the site's own maps read that; Google Earth keeps
+    getting the .kmz with its icons).
+    """
+    import functools
+    import io
+    import zipfile
+
+    @functools.wraps(view)
+    def wrapped(request, *args, **kwargs):
+        response = view(request, *args, **kwargs)
+        if (request.GET.get('format') == 'kml' and response.status_code == 200
+                and response.get('Content-Type', '').startswith('application/vnd.google-earth.kmz')):
+            with zipfile.ZipFile(io.BytesIO(response.content)) as z:
+                kml = z.read('doc.kml')
+            plain = HttpResponse(kml, content_type='application/vnd.google-earth.kml+xml; charset=utf-8')
+            for header in ('Cache-Control', 'Expires', 'Last-Modified'):
+                if response.has_header(header):
+                    plain[header] = response[header]
+            return plain
+        return response
+    return wrapped
