@@ -40,8 +40,17 @@ def is_alive(request):
     return HttpResponse("OK", content_type="text/plain")
 
 def robots(request):
+    # A crawler obeys only its own group, so the named groups repeat the
+    # Disallow. Crawl-delay spaces out the AI crawlers, whose bursts were
+    # slowing pages for everyone; Googlebot ignores Crawl-delay anyway.
     return HttpResponse("""User-agent: *
-Disallow: /kml/""", content_type='text-plain')
+Disallow: /kml/
+
+User-agent: ClaudeBot
+User-agent: meta-externalagent
+Crawl-delay: 2
+Disallow: /kml/
+""", content_type='text/plain')
 
 def ads_txt(request):
     """ Authorizes Google to sell ads on this site. """
