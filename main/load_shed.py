@@ -42,6 +42,10 @@ class LoadShedMiddleware:
                 "FlightLogg.in' is busy right now. Please try again in a minute, "
                 "or log in.", status=503, content_type='text/plain')
             response['Retry-After'] = '120'
+            # A deliberate 503, not a fault: stop Django logging it as an
+            # error, which would email the admins once per turned-away crawl.
+            # (Caddy's access log still records it.)
+            response._has_been_logged = True
             return response
         try:
             return self.get_response(request)
