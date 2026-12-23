@@ -1,3 +1,5 @@
+import os
+
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -42,38 +44,87 @@ class AdsTest(TestCase):
                          'google.com, pub-123, DIRECT, f08c47fec0942fa0\n')
 
 
-@override_settings(READ_ONLY_FLAG='/nonexistent/read-only-flag')
+@override_settings(READ_ONLY_FLAG='/nonexistent/read-only-flag',
+                   HEAVY_HUMAN_WAIT_SECONDS=0)
 class LoadShedTest(TestCase):
+    HEAVY = '/planes/tailnumber/N12345'
+    BOT = 'Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)'
 
     def setUp(self):
+        import tempfile
         from main import load_shed
-        self.slots = load_shed._slots
+        self.ls = load_shed
+        tmp = tempfile.NamedTemporaryFile(suffix='.json', delete=False)
+        tmp.close()
+        self.addCleanup(os.unlink, tmp.name)
+        overrides = override_settings(HEAVY_STATE_FILE=tmp.name, HEAVY_START=2)
+        overrides.enable()
+        self.addCleanup(overrides.disable)
 
-    def hold_slot(self):
-        self.assertTrue(self.slots.acquire(timeout=1))
-        self.addCleanup(self.slots.release)
+    def fill(self, n, crawler=False):
+        for _ in range(n):
+            self.assertTrue(self.ls.try_acquire(crawler))
+
+    def state(self):
+        with self.ls.shared_state() as state:
+            return dict(state)
 
     def test_busy_heavy_page_gets_503_for_visitors(self):
-        self.hold_slot()
-        with override_settings(HEAVY_WAIT_SECONDS=0):
-            response = self.client.get('/planes/tailnumber/N12345')
+        self.fill(2)
+        response = self.client.get(self.HEAVY)
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response['Retry-After'], '120')
 
+    def test_crawlers_get_only_their_share(self):
+        self.fill(1, crawler=True)        # half of 2
+        self.assertEqual(self.client.get(self.HEAVY, HTTP_USER_AGENT=self.BOT).status_code, 503)
+        self.assertNotEqual(self.client.get(self.HEAVY).status_code, 503)
+
+    def test_deliberate_503_not_logged_as_error(self):
+        self.fill(2)
+        with self.assertNoLogs('django.request', level='ERROR'):
+            self.assertEqual(self.client.get(self.HEAVY).status_code, 503)
+
     def test_light_pages_never_limited(self):
-        self.hold_slot()
-        with override_settings(HEAVY_WAIT_SECONDS=0):
-            self.assertNotEqual(self.client.get('/ads.txt').status_code, 503)
-            self.assertNotEqual(self.client.get('/privacy_policy').status_code, 503)
+        self.fill(2)
+        self.assertNotEqual(self.client.get('/ads.txt').status_code, 503)
+        self.assertNotEqual(self.client.get('/privacy_policy').status_code, 503)
 
     def test_logged_in_users_never_limited(self):
         user = User.objects.create_user('pilot', 'pilot@example.com', 'pw')
         self.client.force_login(user)
-        self.hold_slot()
-        with override_settings(HEAVY_WAIT_SECONDS=0):
-            self.assertNotEqual(self.client.get('/planes/tailnumber/N12345').status_code, 503)
+        self.fill(2)
+        self.assertNotEqual(self.client.get(self.HEAVY).status_code, 503)
 
     def test_slot_released_after_request(self):
-        self.client.get('/planes/tailnumber/N12345')
-        self.assertTrue(self.slots.acquire(timeout=0))
-        self.slots.release()
+        self.client.get(self.HEAVY)
+        self.assertEqual(self.state()['slots'], {})
+
+    def test_slot_of_dead_process_reclaimed(self):
+        with self.ls.shared_state() as state:
+            state['slots']['x'] = [2 ** 22 + 12345, __import__('time').time(), False]
+            state['slots']['y'] = [os.getpid(), 0, False]     # far too old
+        self.assertTrue(self.ls.try_acquire(False))
+        self.assertEqual(len(self.state()['slots']), 1)
+
+    def test_limit_grows_while_fast_and_busy(self):
+        for _ in range(20):
+            token = self.ls.try_acquire(False)
+            self.fill(int(self.state()['limit']) - 1)   # reach the limit
+            self.ls.release(token, 0.2)
+            with self.ls.shared_state() as state:
+                state['slots'] = {}
+        self.assertEqual(self.state()['limit'], 6)      # HEAVY_MAX
+
+    def test_limit_stays_when_fast_but_idle(self):
+        for _ in range(20):
+            self.ls.release(self.ls.try_acquire(False), 0.2)
+        self.assertEqual(self.state()['limit'], 2)
+
+    def test_limit_cut_when_slow_but_not_below_min(self):
+        for _ in range(10):
+            self.ls.release(self.ls.try_acquire(False), 4.0)
+            with self.ls.shared_state() as state:
+                state['cut_at'] = 0                       # skip the cooldown
+        self.assertEqual(self.state()['limit'], 1)      # HEAVY_MIN
+        self.assertNotEqual(self.client.get(self.HEAVY).status_code, 503)
