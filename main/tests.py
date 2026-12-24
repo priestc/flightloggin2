@@ -108,13 +108,13 @@ class LoadShedTest(TestCase):
         self.assertEqual(len(self.state()['slots']), 1)
 
     def test_limit_grows_while_fast_and_busy(self):
-        for _ in range(20):
+        for _ in range(40):
             token = self.ls.try_acquire(False)
             self.fill(int(self.state()['limit']) - 1)   # reach the limit
             self.ls.release(token, 0.2)
             with self.ls.shared_state() as state:
                 state['slots'] = {}
-        self.assertEqual(self.state()['limit'], 6)      # HEAVY_MAX
+        self.assertEqual(self.state()['limit'], 3)      # HEAVY_MAX
 
     def test_limit_stays_when_fast_but_idle(self):
         for _ in range(20):

@@ -15,7 +15,7 @@ How many heavy pages may run is not fixed; it follows how fast they finish:
   process that dies mid-request can't leak a slot.
 * Self-adjusting: each finished heavy page reports how long it took. While the
   smoothed time stays under HEAVY_TARGET_SECONDS and the limit is actually
-  being reached, the limit grows (by about one per round of pages); when pages
+  being reached, the limit grows (by about one per two rounds of pages); when pages
   slow past the target it is cut by a quarter, at most every couple of seconds.
   It stays between HEAVY_MIN and HEAVY_MAX. Changes are logged.
 * Crawlers last: browsers that say they are crawlers get at most
@@ -52,10 +52,11 @@ CRAWLER_RE = re.compile(
 
 DEFAULTS = {
     'HEAVY_MIN': 1,                 # never fewer heavy pages at once than this
-    'HEAVY_MAX': 6,                 # nor more
+    'HEAVY_MAX': 3,                 # nor more (the server has one CPU)
     'HEAVY_START': 2,               # limit for a fresh state file
     'HEAVY_TARGET_SECONDS': 1.0,    # a heavy page should finish within this
-    'HEAVY_HUMAN_WAIT_SECONDS': 1.0,
+    # short: a waiting request holds an app thread that light pages need
+    'HEAVY_HUMAN_WAIT_SECONDS': 0.25,
     'HEAVY_CRAWLER_SHARE': 0.5,
     'HEAVY_STALE_SECONDS': 70,      # longer than gunicorn's timeout
 }
@@ -176,7 +177,7 @@ def release(token, seconds):
                 state['limit'] = max(float(conf('HEAVY_MIN')), old * CUT_FACTOR)
                 state['cut_at'] = now
         elif now - state.get('busy_at', 0) < BUSY_WINDOW:
-            state['limit'] = min(float(conf('HEAVY_MAX')), old + 1 / old)
+            state['limit'] = min(float(conf('HEAVY_MAX')), old + 0.5 / old)
         state['limit'] = round(state['limit'], 3)
         if math.floor(state['limit']) != math.floor(old):
             log.info("load shed: heavy page limit %d -> %d (pages averaging %.2fs)",
