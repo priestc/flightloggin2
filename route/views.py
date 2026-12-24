@@ -11,9 +11,6 @@ def route_profile(request, r):
     from plane.models import Plane
     from django.db.models import Sum
 
-    if not request.user.is_authenticated:
-        return HttpResponse("This feature has been temporarily disabled for performance reasons.")
-
     try:
         route = Route.objects.filter(simple_rendered__iexact=r)[0]
         rbs = RouteBase.objects\

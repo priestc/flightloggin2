@@ -4,6 +4,7 @@ from django.utils.html import escape
 
 from django.contrib.gis.db import models
 from django.db.models import Q
+from django.db.models.functions import Upper
 from django.contrib.gis.db.models import Collect
 
 from share.middleware import share
@@ -112,6 +113,13 @@ class Route(EnhancedModel):
     land_points = None
     all_points = None
     
+    class Meta:
+        # route pages look routes up with simple_rendered__iexact
+        # (UPPER(x) = UPPER(...)), which can't use the plain index
+        indexes = [
+            models.Index(Upper('simple_rendered'), name='route_upper_simple_rendered'),
+        ]
+
     def __str__(self):
         return self.simple_rendered or "Empty"
     
