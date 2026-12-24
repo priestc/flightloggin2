@@ -35,8 +35,11 @@ class BaseHistogram(NothingHereMixin):
     def remove_outliers(self):
         import numpy
         # convert to numpy array
-        A = numpy.array(self.data)
-        
+        A = numpy.array([float(x) for x in self.data])
+        if not len(A):
+            self.data = []
+            return
+
         # remove all outliers
         dev = (3*A.std())
         self.data = list(A[(A < A.mean()+dev) & (A > A.mean()-dev)])
