@@ -137,19 +137,9 @@ def model_profile(request, model):
     users = cached('model-users', [model], lambda: list(Plane.get_profiles(model=model)), timeout=DAY) or []
     t_hours = cached('model-hours', [model], lambda: flights.aggregate(s=Sum('total'))['s'])
     t_flights = cached('model-flights', [model], flights.count)
-    u_airports = cached('model-airports', [model], lambda: Location.objects
-                        .filter(routebase__route__flight__plane__model__iexact=model, loc_class__lte=2)
-                        .values('id').distinct().count())
     tailnumbers = cached('model-tails', [model], lambda: list(
         Plane.objects.filter(model__iexact=model).values_list('tailnumber', flat=True)
                      .order_by('tailnumber').distinct())) or []
-    avg_speed = cached('model-speed', [model], lambda: Flight.objects
-                       .user('ALL')
-                       .filter(plane__model__iexact=model)
-                       .exclude(speed__lte=30)
-                       .exclude(app__gt=1)
-                       .exclude(route__total_line_all__lt=50)
-                       .aggregate(s=Avg('speed'))['s'])
 
     return locals()
 

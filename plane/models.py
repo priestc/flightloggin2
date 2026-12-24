@@ -3,6 +3,7 @@ import re
 from django.db import models
 from django.contrib.auth.models import User
 from django.db.models import Q
+from django.db.models.functions import Upper
 from django.utils.safestring import mark_safe
 
 
@@ -54,6 +55,13 @@ class Plane(EnhancedModel):
     
     class Meta:
         ordering = ["manufacturer", 'type', 'tailnumber']
+        # the public tailnumber/type/model pages look planes up with
+        # __iexact (UPPER(x) = UPPER(...)), which can't use plain indexes
+        indexes = [
+            models.Index(Upper('tailnumber'), name='plane_upper_tailnumber'),
+            models.Index(Upper('type'), name='plane_upper_type'),
+            models.Index(Upper('model'), name='plane_upper_model'),
+        ]
     
     @classmethod
     def currency_types(cls, user):
