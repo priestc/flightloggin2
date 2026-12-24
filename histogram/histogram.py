@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db.models import Sum
 from graphs.image_formats import plot_png, plot_svg
 from main.mixins import NothingHereMixin
+from main.site_cache import cached
 
 class BaseHistogram(NothingHereMixin):
     def __init__(self, **kwargs):      
@@ -75,7 +76,7 @@ class ModelSpeedHistogram(BaseHistogram):
         
         model = self.kwargs.pop('model')
         
-        self.data = Flight.objects\
+        qs = Flight.objects\
               .user('ALL')\
               .filter(plane__model__iexact=model)\
               .exclude(speed__isnull=True)\
@@ -83,8 +84,11 @@ class ModelSpeedHistogram(BaseHistogram):
               .exclude(speed=0)\
               .exclude(app__gt=1)\
               .exclude(route__total_line_all__lt=50)\
-              .values_list('speed', flat=True)
-        
+              .values_list('speed', flat=True)\
+              .order_by()
+
+        # every user's flights: slow, so kept a week (empty if it timed out)
+        self.data = cached('model-speeds', [model], lambda: [float(x) for x in qs]) or []
         self.remove_outliers()
                   
         self.x_label = "Speed of flight (knots)"
@@ -97,15 +101,18 @@ class TypeSpeedHistogram(BaseHistogram):
 
         type_ = self.kwargs.pop('type_')
         
-        self.data = Flight.objects\
+        qs = Flight.objects\
               .user('ALL')\
               .filter(plane__type__iexact=type_)\
               .exclude(speed__isnull=True)\
               .exclude(speed=0)\
               .exclude(app__gt=1)\
               .exclude(route__total_line_all__lt=50)\
-              .values_list('speed', flat=True)
-        
+              .values_list('speed', flat=True)\
+              .order_by()
+
+        # every user's flights: slow, so kept a week (empty if it timed out)
+        self.data = cached('type-speeds', [type_], lambda: [float(x) for x in qs]) or []
         self.remove_outliers()
                    
         self.x_label = "Speed of flight (knots)"
