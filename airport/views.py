@@ -1,4 +1,5 @@
 import json
+import math
 
 from django.http import Http404, HttpResponse, HttpResponseRedirect, HttpResponseBadRequest
 from django.urls import reverse
@@ -119,10 +120,12 @@ def nearby_airports(request):
     try:
         lng = float(request.GET['lng'])
         lat = float(request.GET['lat'])
-    except ValueError:
-        return HttpResponseBadRequest('lat/lng must be numbers')
+    except (KeyError, ValueError):
+        return HttpResponseBadRequest('lat and lng are required and must be numbers')
+    if not (math.isfinite(lng) and math.isfinite(lat)):
+        return HttpResponseBadRequest('lat and lng must be finite numbers')
 
-    type_ = request.GET['type']
+    type_ = request.GET.get('type')
     
     point = GEOSGeometry('POINT(%s %s)' % (lng, lat), srid=4326)
 
