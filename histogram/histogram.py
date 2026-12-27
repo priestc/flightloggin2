@@ -21,8 +21,14 @@ class BaseHistogram(NothingHereMixin):
         fig = Figure()
         ax = fig.add_subplot(111)
 
-        # the histogram of the data
-        ax.hist(self.data, 50, facecolor='green', alpha=0.75)
+        # the histogram of the data. Values that differ only by rounding
+        # (e.g. two flights at 112.19701591623063 and ...67) leave too
+        # small a range for 50 bins, so widen it around them.
+        lo, hi = float(min(self.data)), float(max(self.data))
+        hist_range = None
+        if hi - lo < 1e-6 * max(1.0, abs(hi)):
+            hist_range = (lo - 1, hi + 1)
+        ax.hist(self.data, 50, range=hist_range, facecolor='green', alpha=0.75)
 
         ax.set_xlabel(self.x_label)
         ax.set_ylabel(self.y_label)
