@@ -23,7 +23,7 @@
     </tr>
     <tr>
         <th>Total hours logged in a {{ model }}</th>
-        <td><big><strong>{{ t_hours|default_if_none:"–"|floatformat:1|intcomma }}</strong></big></td>
+        <td><big><strong>{% if t_hours is None %}–{% else %}{{ t_hours|floatformat:1|intcomma }}{% endif %}</strong></big></td>
     </tr>
     <tr>
         <th>Total number of flights logged in a {{ model }}</th>
