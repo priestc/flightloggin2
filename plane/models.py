@@ -288,7 +288,18 @@ class TypeStats(models.Model):
     type_upper = models.CharField(max_length=32, primary_key=True)
     airports = models.PositiveIntegerField(
         help_text="unique airports and navaids visited by planes of this type")
+    hours = models.FloatField(null=True, help_text="total flight time logged")
     updated = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return "%s: %s airports" % (self.type_upper, self.airports)
+        return "%s: %s airports, %s hours" % (self.type_upper, self.airports, self.hours)
+
+
+class ModelStats(models.Model):
+    """The model pages' slow figures; see TypeStats."""
+    model_upper = models.CharField(max_length=32, primary_key=True)
+    hours = models.FloatField(null=True, help_text="total flight time logged")
+    updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "%s: %s hours" % (self.model_upper, self.hours)

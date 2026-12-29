@@ -1,3 +1,4 @@
+from airport.models import Location
 from main.sampling import sample
 from main.site_cache import cached
 
@@ -18,7 +19,7 @@ from share.decorator import no_share
 from logbook.models import Flight
 from route.models import Route
 
-from .models import Plane, TypeStats
+from .models import ModelStats, Plane, TypeStats
 from .forms import PopupPlaneForm
 
 @no_share('logbook')
@@ -115,12 +116,19 @@ def type_profile(request, ty):
 
     ## the users who have flown this type
     users = cached('type-users-s', [ty], lambda: sample(Plane.get_profiles(type=ty)), timeout=DAY) or []
-    t_hours = cached('type-hours', [ty], lambda: flights.aggregate(s=Sum('total'))['s'])
     t_flights = cached('type-flights', [ty], flights.count)
-    # worked out nightly by `manage.py calc_type_stats` (reads every flight
-    # of the type, too slow for a page); "–" until the first run
-    u_airports = TypeStats.objects.filter(type_upper=ty.upper())\
-                                  .values_list('airports', flat=True).first()
+    # Total hours and unique airports read every flight of the type, so
+    # `manage.py calc_type_stats` works them out nightly. A type that has
+    # appeared since (so has few flights) is worked out here instead.
+    stats = TypeStats.objects.filter(type_upper=ty.upper()).first()
+    if stats:
+        t_hours, u_airports = stats.hours, stats.airports
+    else:
+        t_hours = cached('type-hours', [ty], lambda: flights.aggregate(s=Sum('total'))['s'])
+        u_airports = cached('type-airports', [ty], lambda: Location.objects
+                            .filter(routebase__route__flight__plane__type__iexact=ty,
+                                    loc_class__lte=2)
+                            .values('id').distinct().count())
     tailnumbers = cached('type-tails-s', [ty], lambda: sample(
         Plane.objects.filter(type__iexact=ty).values_list('tailnumber', flat=True)
                      .order_by('tailnumber').distinct())) or []
@@ -136,7 +144,12 @@ def model_profile(request, model):
 
     ## the users who have flown this model
     users = cached('model-users-s', [model], lambda: sample(Plane.get_profiles(model=model)), timeout=DAY) or []
-    t_hours = cached('model-hours', [model], lambda: flights.aggregate(s=Sum('total'))['s'])
+    # worked out nightly like the type pages' (see type_profile)
+    stats = ModelStats.objects.filter(model_upper=model.upper()).first()
+    if stats:
+        t_hours = stats.hours
+    else:
+        t_hours = cached('model-hours', [model], lambda: flights.aggregate(s=Sum('total'))['s'])
     t_flights = cached('model-flights', [model], flights.count)
     tailnumbers = cached('model-tails-s', [model], lambda: sample(
         Plane.objects.filter(model__iexact=model).values_list('tailnumber', flat=True)
