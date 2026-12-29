@@ -219,6 +219,7 @@ EOF
 # daily backup actually ran at 01:50 the next day and missed most edits.)
 JOBS="
 calc-stats|*-*-* 00/3:01|/usr/local/bin/flightloggin-manage calc_stats
+calc-type-stats|*-*-* 03:40|/usr/local/bin/flightloggin-manage calc_type_stats
 backup-email-daily|*-*-* 23:50|/usr/local/bin/flightloggin-manage email_backup --daily
 backup-email-weekly|*-*-01,07,14,21 04:30|/usr/local/bin/flightloggin-manage email_backup --weekly
 backup-email-biweekly|*-*-01,14 03:30|/usr/local/bin/flightloggin-manage email_backup --biweekly

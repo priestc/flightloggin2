@@ -277,3 +277,18 @@ class Plane(EnhancedModel):
 
 
 #tagging.register(Plane)
+
+
+class TypeStats(models.Model):
+    """
+    Figures for the type pages that read every flight of a type, too slow to
+    work out while a visitor waits. Filled in nightly by
+    `manage.py calc_type_stats`.
+    """
+    type_upper = models.CharField(max_length=32, primary_key=True)
+    airports = models.PositiveIntegerField(
+        help_text="unique airports and navaids visited by planes of this type")
+    updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "%s: %s airports" % (self.type_upper, self.airports)

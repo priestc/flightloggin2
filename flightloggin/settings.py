@@ -208,6 +208,15 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
         'LOCATION': env('CACHE_DIR', '/tmp/flightloggin-cache'),
+        'OPTIONS': {
+            # Django's default of 300 entries is far too few: the site has
+            # thousands of tailnumber/type/model/airport pages, each with
+            # several cached values, so entries were thrown out at random
+            # long before their week was up. Entries average ~5 KB.
+            'MAX_ENTRIES': 50000,
+            # when full, drop a tenth rather than a third
+            'CULL_FREQUENCY': 10,
+        },
     }
 }
 

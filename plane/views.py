@@ -16,10 +16,9 @@ from main.shortcuts import render_to
 
 from share.decorator import no_share
 from logbook.models import Flight
-from airport.models import Location
 from route.models import Route
 
-from .models import Plane
+from .models import Plane, TypeStats
 from .forms import PopupPlaneForm
 
 @no_share('logbook')
@@ -118,9 +117,10 @@ def type_profile(request, ty):
     users = cached('type-users-s', [ty], lambda: sample(Plane.get_profiles(type=ty)), timeout=DAY) or []
     t_hours = cached('type-hours', [ty], lambda: flights.aggregate(s=Sum('total'))['s'])
     t_flights = cached('type-flights', [ty], flights.count)
-    u_airports = cached('type-airports', [ty], lambda: Location.objects
-                        .filter(routebase__route__flight__plane__type__iexact=ty, loc_class__lte=2)
-                        .values('id').distinct().count())
+    # worked out nightly by `manage.py calc_type_stats` (reads every flight
+    # of the type, too slow for a page); "–" until the first run
+    u_airports = TypeStats.objects.filter(type_upper=ty.upper())\
+                                  .values_list('airports', flat=True).first()
     tailnumbers = cached('type-tails-s', [ty], lambda: sample(
         Plane.objects.filter(type__iexact=ty).values_list('tailnumber', flat=True)
                      .order_by('tailnumber').distinct())) or []
