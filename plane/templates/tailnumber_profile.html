@@ -18,7 +18,7 @@
 <table id="item_profile">
     <tr>
         <th>Users who have flown an aircraft with this tailnumber</th>
-        <td>{{ users|list_users }}</td>
+        <td>{{ users|list_users }}{{ users|sample_note }}</td>
     </tr>
     <tr>
         <th>Total hours logged in {{ tn }}</th>

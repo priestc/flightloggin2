@@ -2,7 +2,7 @@ import re
 
 from django.db import models
 from django.contrib.auth.models import User
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.db.models.functions import Upper
 from django.utils.safestring import mark_safe
 
@@ -101,12 +101,16 @@ class Plane(EnhancedModel):
         field = list(kwarg.keys())[0]
         val = list(kwarg.values())[0]
         
-        kwarg = {"user__flight__plane__%s__iexact" % field: val,
-                 "user__flight__plane__hidden": False}
-        
+        # Start from the planes (an index lookup) and keep those with at
+        # least one flight, rather than joining every flight in them: a
+        # popular model has hundreds of thousands.
+        from logbook.models import Flight
         from profile.models import Profile
+        planes = cls.objects\
+                    .filter(**{"%s__iexact" % field: val, "hidden": False})\
+                    .filter(Exists(Flight.objects.filter(plane_id=OuterRef('pk'))))
         return Profile.objects\
-                   .filter(**kwarg)\
+                   .filter(user_id__in=planes.values('user_id'))\
                    .filter(social=True)\
                    .values('user__username', 'user__id', 'logbook_share')\
                    .order_by('user__username')\

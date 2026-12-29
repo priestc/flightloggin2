@@ -187,3 +187,16 @@ def routebase_row(rb):
     
     
     
+
+
+###############################################################################
+
+@register.filter(name='sample_note')
+def sample_note(items):
+    "Under a list that is a random selection (main.sampling.Sample), say so."
+    if not getattr(items, 'is_sample', False):
+        return ""
+    from django.contrib.humanize.templatetags.humanize import intcomma
+    return mark_safe(
+        '<p class="sample-note"><em>Showing a random %s of %s.</em></p>'
+        % (intcomma(len(items)), intcomma(items.total)))

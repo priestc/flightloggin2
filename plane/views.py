@@ -1,3 +1,4 @@
+from main.sampling import sample
 from main.site_cache import cached
 
 DAY = 24 * 60 * 60
@@ -103,7 +104,7 @@ def tailnumber_profile(request, tn):
         planes.exclude(type="").values_list('type', flat=True).order_by('type').distinct())) or []
     models = cached('tn-models', [tn], lambda: list(
         planes.exclude(model="").values_list('model', flat=True).order_by('model').distinct())) or []
-    users = cached('tn-users', [tn], lambda: list(Plane.get_profiles(tailnumber=tn)), timeout=DAY) or []
+    users = cached('tn-users-s', [tn], lambda: sample(Plane.get_profiles(tailnumber=tn)), timeout=DAY) or []
     t_hours = cached('tn-hours', [tn], lambda: flights.aggregate(s=Sum('total'))['s'])
     t_flights = cached('tn-flights', [tn], flights.count)
 
@@ -114,13 +115,13 @@ def type_profile(request, ty):
     flights = Flight.objects.filter(plane__type__iexact=ty)
 
     ## the users who have flown this type
-    users = cached('type-users', [ty], lambda: list(Plane.get_profiles(type=ty)), timeout=DAY) or []
+    users = cached('type-users-s', [ty], lambda: sample(Plane.get_profiles(type=ty)), timeout=DAY) or []
     t_hours = cached('type-hours', [ty], lambda: flights.aggregate(s=Sum('total'))['s'])
     t_flights = cached('type-flights', [ty], flights.count)
     u_airports = cached('type-airports', [ty], lambda: Location.objects
                         .filter(routebase__route__flight__plane__type__iexact=ty, loc_class__lte=2)
                         .values('id').distinct().count())
-    tailnumbers = cached('type-tails', [ty], lambda: list(
+    tailnumbers = cached('type-tails-s', [ty], lambda: sample(
         Plane.objects.filter(type__iexact=ty).values_list('tailnumber', flat=True)
                      .order_by('tailnumber').distinct())) or []
 
@@ -134,10 +135,10 @@ def model_profile(request, model):
     flights = Flight.objects.filter(plane__model__iexact=model)
 
     ## the users who have flown this model
-    users = cached('model-users', [model], lambda: list(Plane.get_profiles(model=model)), timeout=DAY) or []
+    users = cached('model-users-s', [model], lambda: sample(Plane.get_profiles(model=model)), timeout=DAY) or []
     t_hours = cached('model-hours', [model], lambda: flights.aggregate(s=Sum('total'))['s'])
     t_flights = cached('model-flights', [model], flights.count)
-    tailnumbers = cached('model-tails', [model], lambda: list(
+    tailnumbers = cached('model-tails-s', [model], lambda: sample(
         Plane.objects.filter(model__iexact=model).values_list('tailnumber', flat=True)
                      .order_by('tailnumber').distinct())) or []
 

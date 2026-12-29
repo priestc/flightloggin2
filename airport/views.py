@@ -30,11 +30,12 @@ def airport_profile(request, navaid, ident):
     if loc.loc_class == 2 and not navaid:
         raise Http404
     
+    from main.sampling import sample
     from main.site_cache import cached
 
-    users = cached('loc-users', [ident], lambda: list(
+    users = cached('loc-users-s', [ident], lambda: sample(
         Location.get_profiles(ident, 'identifier')), timeout=24 * 60 * 60) or []
-    tailnumbers = cached('loc-tails', [ident], lambda: list(
+    tailnumbers = cached('loc-tails-s', [ident], lambda: sample(
         Plane.objects.exclude(tailnumber="")
                      .filter(flight__route__routebase__location__identifier=ident)
                      .values_list('tailnumber', flat=True)

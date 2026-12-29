@@ -1,3 +1,5 @@
+from django.contrib.humanize.templatetags.humanize import intcomma
+from django.http import HttpResponse
 from django.views.decorators.cache import cache_page
 
 from logbook.models import Flight
@@ -6,6 +8,9 @@ from share.decorator import no_share
 
 from .utils import *
 from airport.models import Location
+from main.load_shed import busy_response
+from main.sampling import sample_route_ids
+from main.site_cache import cached
 
 @cache_page(60 * 60 * 900)
 def single_route_kml(request, pk, f=False):
@@ -57,63 +62,89 @@ def single_location_kml(request, ident):
 
 #------------------------------------------------------------------------------
 
-@cache_page(60 * 60)
 def routes_location_kml(request, ident, type):
     """
-    Returns a KMZ of all routes flown to the passed location identifier,
-    also adds a point over the passed identifier
+    Returns a KMZ of the routes flown to the passed location identifier
+    (a random sample at busy airports), with a point over the location.
     """
-    
-    if type == 'airport':
-        lc=1
-    elif type == 'navaid':
-        lc=2
+
+    if type == 'navaid':
+        lc = 2
     else:
-        lc=1
-        
+        lc = 1
+
     #raises 404 if no location is found
     l = Location.goof(identifier=ident, loc_class=lc)
-    
-    qs = Route.objects\
-              .filter(routebase__location__identifier=ident.upper())\
-              .values('kml_rendered', 'simple_rendered')\
-              .distinct()
-    
-    name = l.identifier
-    
-    return qs_to_time_kmz(qs, points=(name, [l]))
+
+    def build(ids, doc_title):
+        return qs_to_time_kmz(Route.objects.filter(id__in=ids),
+                              points=(l.identifier, [l]), doc_title=doc_title)
+
+    return sampled_kmz('%s-kmz' % type, l.identifier, RouteBase.objects.filter(
+        location__identifier=ident.upper()).values_list('route_id', flat=True), build)
 
 #------------------------------------------------------------------------------
 
-@cache_page(60 * 60)
+def sampled_kmz(name, key, route_ids, build):
+    """
+    A KMZ covering every user's flights in some plane or at some airport.
+    Popular ones have hundreds of thousands of flights, so past
+    MAP_FLIGHT_LIMIT the map shows a random sample of them (and its name
+    says so). Kept for a week.
+
+    route_ids is a values_list('route_id') queryset of the flights or
+    airport stops to map; build(ids, doc_title) returns the KMZ response for
+    the (sampled) route ids.
+    """
+    def make():
+        ids, total = sample_route_ids(route_ids)
+        doc_title = None
+        if total > len(ids):
+            doc_title = "%s: a random %s of %s flights" % (
+                key, intcomma(len(ids)), intcomma(total))
+        return build(ids, doc_title).content
+
+    content = cached(name, [key], make)
+    if content is None:
+        return busy_response()
+    return HttpResponse(content, content_type="application/vnd.google-earth.kmz")
+
+
+def _routes_only(ids, doc_title):
+    return qs_to_time_kmz(Route.objects.filter(id__in=ids), doc_title=doc_title)
+
+
 def routes_model_kml(request, model):
-    "Returns a KMZ of all routes flown by the passed aircraft model"
-    
-    qs = Route.objects.filter(flight__plane__model=model.replace('_',' '))
-    return qs_to_time_kmz(qs)
+    "Returns a KMZ of the routes flown by the passed aircraft model"
+
+    model = model.replace('_', ' ')
+    # iexact, like the model page, so the UPPER(model) index is used
+    return sampled_kmz('model-kmz', model, Flight.objects.filter(
+        plane__model__iexact=model).values_list('route_id', flat=True), _routes_only)
 
 #------------------------------------------------------------------------------
 
-@cache_page(60 * 60)
 def routes_type_kml(request, ty):
-    "Returns a KMZ of all routes flown by the passed aircraft type"
-    
-    qs = Route.objects.filter(flight__plane__type=ty)
-    return qs_to_time_kmz(qs)
+    "Returns a KMZ of the routes flown by the passed aircraft type"
+
+    return sampled_kmz('type-kmz', ty, Flight.objects.filter(
+        plane__type__iexact=ty).values_list('route_id', flat=True), _routes_only)
 
 #------------------------------------------------------------------------------
 
-@cache_page(60 * 60)
 def routes_tailnumber_kml(request, tn):
-    "Returns a KMZ of all routes flown by the passed tailnumber"
-    
-    qs = Route.objects.filter(flight__plane__tailnumber=tn)
-    
-    l = Location.objects\
-                .filter(routebase__route__in=qs, loc_class=1)\
-                .distinct()
-                
-    return qs_to_time_kmz(qs, points=("Airports", l))
+    "Returns a KMZ of the routes flown by the passed tailnumber"
+
+    def build(ids, doc_title):
+        qs = Route.objects.filter(id__in=ids)
+        airports = Location.objects\
+                           .filter(routebase__route__in=qs, loc_class=1)\
+                           .distinct()
+        return qs_to_time_kmz(qs, points=("Airports", airports),
+                              doc_title=doc_title)
+
+    return sampled_kmz('tailnumber-kmz', tn, Flight.objects.filter(
+        plane__tailnumber__iexact=tn).values_list('route_id', flat=True), build)
 
 @no_share('other')
 @cache_page(60 * 5)

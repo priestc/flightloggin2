@@ -1,4 +1,6 @@
 import os
+from django.contrib.postgres.aggregates import BoolOr
+from django.db.models import Q
 
 from django.template.loader import get_template
 from django.template import Context
@@ -113,7 +115,7 @@ def folders_to_kmz_response(folders, title=None,
     import zipfile
     import io
     
-    kml = get_template('base.kml').render({"folders": folders})
+    kml = get_template('base.kml').render({"folders": folders, "title": title})
     
     kml = kml.encode('utf-8')
     
@@ -174,39 +176,38 @@ def qs_to_time_kmz(qs, **kwargs):
     by type of flight time. pic, sic, dual received, etc
     """
     
+    # the map's name in Google Earth; says so when the routes are a sample
+    doc_title = kwargs.pop('doc_title', None)
     title = "Routes by type of flight time"
-    
-    dual_g = qs.filter(flight__dual_g__gt=0)\
-               .values('kml_rendered', 'simple_rendered')\
-               .order_by()\
-               .distinct()
-              
-    dual_r = qs.filter(flight__dual_r__gt=0)\
-               .values('kml_rendered', 'simple_rendered')\
-               .order_by()\
-               .distinct()
-                          
-    solo =   qs.filter(flight__solo__gt=0)\
-               .values('kml_rendered', 'simple_rendered')\
-               .order_by()\
-               .distinct()
-                          
-    sic =    qs.filter(flight__sic__gt=0)\
-               .values('kml_rendered', 'simple_rendered')\
-               .order_by()\
-               .distinct()
-                          
-    inst =   qs.filter(flight__act_inst__gt=0)\
-               .values('kml_rendered', 'simple_rendered')\
-               .order_by()\
-               .distinct()
-                          
-    pic =    qs.filter(flight__pic__gt=0,
-                       flight__dual_g=0,
-                       flight__solo=0)\
-               .values('kml_rendered', 'simple_rendered')\
-               .order_by()\
-               .distinct()
+
+    # One pass over the flights, grouping each distinct route and noting
+    # which kinds of time were flown on it. (This used to be six separate
+    # DISTINCT queries, one per folder, which timed out for models like the
+    # Skyhawk with ~300k flights.) Filters already on qs that go through
+    # flight__ share this join, so only those flights count.
+    rows = list(
+        qs.values('kml_rendered', 'simple_rendered')
+          .order_by()
+          .annotate(
+              is_dual_g=BoolOr(Q(flight__dual_g__gt=0)),
+              is_dual_r=BoolOr(Q(flight__dual_r__gt=0)),
+              is_solo=BoolOr(Q(flight__solo__gt=0)),
+              is_sic=BoolOr(Q(flight__sic__gt=0)),
+              is_inst=BoolOr(Q(flight__act_inst__gt=0)),
+              is_pic=BoolOr(Q(flight__pic__gt=0, flight__dual_g=0,
+                              flight__solo=0)),
+          )
+    )
+
+    def having(flag):
+        return [r for r in rows if r[flag]]
+
+    dual_g = having('is_dual_g')
+    dual_r = having('is_dual_r')
+    solo = having('is_solo')
+    sic = having('is_sic')
+    inst = having('is_inst')
+    pic = having('is_pic')
 
     folders = []
     if dual_g:
@@ -250,7 +251,7 @@ def qs_to_time_kmz(qs, **kwargs):
             AirportFolder(name=title, qs=points)
         )
 
-    return folders_to_kmz_response(folders, title, **kwargs)
+    return folders_to_kmz_response(folders, doc_title or title, **kwargs)
 
 
 

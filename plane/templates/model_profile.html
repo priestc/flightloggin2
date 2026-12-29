@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load pagination_tags %}
 {% load profile_lists %}
 {% load humanize %}
 {% load cache %}
@@ -19,7 +18,7 @@
 <table id="item_profile">
     <tr>
         <th>Users who have flown a {{ model }}</th>
-        <td>{{ users|list_users }}</td>
+        <td>{{ users|list_users }}{{ users|sample_note }}</td>
     </tr>
     <tr>
         <th>Total hours logged in a {{ model }}</th>
@@ -31,7 +30,7 @@
     </tr>
     <tr>
         <th>Tailnumbers that are a {{ model }}</th>
-        <td>{% autopaginate tailnumbers 200 %}{{ tailnumbers|list_tailnumbers }}{% if page_obj.paginator.num_pages > 1 %}<p class="paginate">{% paginate %}</p>{% endif %}</td>
+        <td>{{ tailnumbers|list_tailnumbers }}{{ tailnumbers|sample_note }}</td>
     </tr>
 </table>
 {% endcache %}
