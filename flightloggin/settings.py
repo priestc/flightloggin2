@@ -206,7 +206,9 @@ ADSENSE_CLIENT = env('ADSENSE_CLIENT', 'ca-pub-7210120729072266')
 
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        # Django's file cache, but it checks its size once a minute, not on
+        # every write (see main/cache.py)
+        'BACKEND': 'main.cache.ThrottledCullFileCache',
         'LOCATION': env('CACHE_DIR', '/tmp/flightloggin-cache'),
         'OPTIONS': {
             # Django's default of 300 entries is far too few: the site has

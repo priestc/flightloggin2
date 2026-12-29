@@ -128,3 +128,24 @@ class LoadShedTest(TestCase):
                 state['cut_at'] = 0                       # skip the cooldown
         self.assertEqual(self.state()['limit'], 1)      # HEAVY_MIN
         self.assertNotEqual(self.client.get(self.HEAVY).status_code, 503)
+
+
+class ThrottledCullCacheTest(TestCase):
+
+    def test_culls_at_most_once_a_minute(self):
+        import tempfile
+        from unittest import mock
+        from main import cache as cache_mod
+        with tempfile.TemporaryDirectory() as d:
+            c = cache_mod.ThrottledCullFileCache(
+                d, {'OPTIONS': {'MAX_ENTRIES': 5, 'CULL_FREQUENCY': 2}})
+            now = [1000.0]
+            with mock.patch.object(cache_mod.time, 'monotonic', lambda: now[0]):
+                for i in range(20):
+                    c.set('k%d' % i, i)
+                # only the first write checked the size, so nothing was dropped
+                self.assertEqual(len(c._list_cache_files()), 20)
+                now[0] += cache_mod.CULL_EVERY + 1
+                c.set('late', 1)   # a minute on: the full cache is thinned
+                self.assertLess(len(c._list_cache_files()), 20)
+                self.assertEqual(c.get('late'), 1)
